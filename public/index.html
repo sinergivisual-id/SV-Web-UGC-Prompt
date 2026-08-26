@@ -1397,7 +1397,42 @@
   <!-- ======================================================== -->
   <script>
     // ==========================================
-    // 1. SUPABASE CLIENT CONFIGURATION
+    // 1. DYNAMIC BASE URL & API FETCH HELPER
+    // ==========================================
+    function getApiUrl(endpoint) {
+      // Strip leading slash to ensure fetch works seamlessly on root domain or subfolder/proxy deployment
+      return endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
+    }
+
+    async function apiFetch(endpoint, options = {}) {
+      const url = getApiUrl(endpoint);
+      const response = await fetch(url, options);
+
+      let data = null;
+      const contentType = response.headers.get("content-type") || "";
+
+      if (contentType.includes("application/json")) {
+        try {
+          data = await response.json();
+        } catch (jsonErr) {
+          console.warn("JSON parse error:", jsonErr);
+        }
+      }
+
+      if (!data) {
+        try {
+          const text = await response.text();
+          data = { message: text || `HTTP ${response.status} ${response.statusText}` };
+        } catch (e) {
+          data = { message: `HTTP ${response.status} ${response.statusText}` };
+        }
+      }
+
+      return { response, data };
+    }
+
+    // ==========================================
+    // 2. SUPABASE CLIENT CONFIGURATION
     // ==========================================
     const SUPABASE_URL = "https://krrymebldnmuznwbbmmz.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtycnltZWJsZG5tdXpud2JibW16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc2NTEwNTEsImV4cCI6MjEwMzIyNzA1MX0.vfAF0ixSTfx5K4DQsxCOpHSSIsk6MEjGKhNB05q9SAc";
@@ -1415,7 +1450,7 @@
     }
 
     // ==========================================
-    // 2. DOM ELEMENTS
+    // 3. DOM ELEMENTS
     // ==========================================
     const authView = document.getElementById("auth-view");
     const dashboardView = document.getElementById("dashboard-view");
@@ -1536,7 +1571,7 @@
     refreshIcons();
 
     // ==========================================
-    // 3. TOAST NOTIFICATION HELPER
+    // 4. TOAST NOTIFICATION HELPER
     // ==========================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -1574,7 +1609,7 @@
     }
 
     // ==========================================
-    // 4. THEME TOGGLE (DARK / LIGHT MODE)
+    // 5. THEME TOGGLE (DARK / LIGHT MODE)
     // ==========================================
     function applyTheme(isDark) {
       if (isDark) {
@@ -1599,7 +1634,7 @@
     });
 
     // ==========================================
-    // 5. PILL BUTTON SELECTION LOGIC
+    // 6. PILL BUTTON SELECTION LOGIC
     // ==========================================
     function setupPillGroup(groupId, onChange) {
       const container = document.getElementById(groupId);
@@ -1624,7 +1659,7 @@
     setupPillGroup("ratio-group", (val) => selectedRatio = val);
 
     // ==========================================
-    // 6. MODAL: TOP-UP KREDIT
+    // 7. MODAL: TOP-UP KREDIT
     // ==========================================
     function openTopupModal() {
       if (modalCurrCredits) modalCurrCredits.textContent = `${currentUserCredits} Kredit`;
@@ -1653,7 +1688,7 @@
     });
 
     // ==========================================
-    // 7. MODAL: AKUN & INFORMASI LISENSI
+    // 8. MODAL: AKUN & INFORMASI LISENSI
     // ==========================================
     function openAccountModal() {
       accountEmail.textContent = currentUserSession?.user?.email || "user@sinergivisual.com";
@@ -1690,7 +1725,7 @@
     });
 
     // ==========================================
-    // 8. DRAWER: RIWAYAT PROMPT (HISTORY)
+    // 9. DRAWER: RIWAYAT PROMPT (HISTORY)
     // ==========================================
     async function loadHistory() {
       historyLoading.classList.remove("hidden");
@@ -1706,12 +1741,15 @@
       }
 
       try {
-        const res = await fetch("/api/history", {
+        const { response: res, data } = await apiFetch("api/history", {
           headers: { "Authorization": `Bearer ${token}` }
         });
-        const data = await res.json();
 
         historyLoading.classList.add("hidden");
+
+        if (!res.ok) {
+          throw new Error(data.message || data.error || `Gagal memuat riwayat (HTTP ${res.status})`);
+        }
 
         const list = data.histories || data.history || [];
         if (!list || list.length === 0) {
@@ -1835,7 +1873,7 @@
     });
 
     // ==========================================
-    // 9. IMAGE UPLOAD & VISION AI (Consumes 1 Credit)
+    // 10. IMAGE UPLOAD & VISION AI (Consumes 1 Credit)
     // ==========================================
     dropZone.addEventListener("click", (e) => {
       if (e.target.closest("#remove-image-btn")) return;
@@ -1923,7 +1961,7 @@
       visionSpinner.classList.remove("hidden");
 
       try {
-        const response = await fetch("/api/detect-image", {
+        const { response, data } = await apiFetch("api/detect-image", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -1936,25 +1974,13 @@
         });
 
         // Handle KREDIT_HABIS 403 status
-        if (response.status === 403) {
-          openTopupModal();
-          return;
-        }
-
-        const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("application/json")) {
-          throw new Error("Server mengembalikan respon non-JSON. Pastikan ukuran gambar tidak melebihi limit.");
-        }
-
-        const data = await response.json();
-
-        if (data.error_code === 'INSUFFICIENT_CREDITS' || response.status === 403) {
+        if (response.status === 403 || data.error_code === 'INSUFFICIENT_CREDITS') {
           openTopupModal();
           return;
         }
 
         if (!response.ok || !data.success) {
-          throw new Error(data.message || data.error || "Gagal mendeteksi foto produk.");
+          throw new Error(data.message || data.error || `Gagal mendeteksi foto produk (HTTP ${response.status}).`);
         }
 
         // Update real-time credits display with data.remainingCredits
@@ -1998,7 +2024,7 @@
     });
 
     // ==========================================
-    // 10. AUTH & USER PROFILE / CREDITS (REAL-TIME LOAD)
+    // 11. AUTH & USER PROFILE / CREDITS (REAL-TIME LOAD)
     // ==========================================
     function updateCreditsDisplay(credits) {
       currentUserCredits = typeof credits === 'number' ? credits : 0;
@@ -2017,7 +2043,7 @@
     /**
      * loadUserCredits:
      * 1. Query Supabase directly: supabase.from('profiles').select('credits').eq('id', user.id).single()
-     * 2. Fallback to /api/me/credits or /api/user/profile if needed
+     * 2. Fallback to api/me/credits or api/user/profile if needed
      */
     async function loadUserCredits(user) {
       const activeUser = user || currentUserSession?.user;
@@ -2044,39 +2070,37 @@
         }
       }
 
-      // 2. Fallback to GET /api/me/credits via backend server
+      // 2. Fallback to GET api/me/credits via backend server
       if (fetchedCredits === null && currentUserSession?.access_token) {
         try {
-          const res = await fetch("/api/me/credits", {
+          const { response: res, data } = await apiFetch("api/me/credits", {
             headers: { "Authorization": `Bearer ${currentUserSession.access_token}` }
           });
-          if (res.ok) {
-            const data = await res.json();
+          if (res.ok && data) {
             const val = data.remainingCredits ?? data.credits;
             if (typeof val === 'number') {
               fetchedCredits = val;
             }
           }
         } catch (apiErr) {
-          console.warn("Backend /api/me/credits fetch error:", apiErr);
+          console.warn("Backend api/me/credits fetch error:", apiErr);
         }
       }
 
-      // 3. Fallback to /api/user/profile if still null
+      // 3. Fallback to api/user/profile if still null
       if (fetchedCredits === null && currentUserSession?.access_token) {
         try {
-          const res = await fetch("/api/user/profile", {
+          const { response: res, data } = await apiFetch("api/user/profile", {
             headers: { "Authorization": `Bearer ${currentUserSession.access_token}` }
           });
-          if (res.ok) {
-            const data = await res.json();
+          if (res.ok && data) {
             const val = data.remainingCredits ?? data.credits;
             if (typeof val === 'number') {
               fetchedCredits = val;
             }
           }
         } catch (profErr) {
-          console.warn("Backend /api/user/profile fetch error:", profErr);
+          console.warn("Backend api/user/profile fetch error:", profErr);
         }
       }
 
@@ -2087,19 +2111,16 @@
 
     async function fetchUserProfile(token) {
       try {
-        const res = await fetch("/api/user/profile", {
+        const { response: res, data } = await apiFetch("api/user/profile", {
           headers: { "Authorization": `Bearer ${token}` }
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success) {
-            const val = data.remainingCredits ?? data.credits;
-            if (typeof val === 'number') {
-              updateCreditsDisplay(val);
-            }
-            userEmailDisplay.textContent = data.user?.email || "user@sinergivisual.com";
-            accountEmail.textContent = data.user?.email || "user@sinergivisual.com";
+        if (res.ok && data && data.success) {
+          const val = data.remainingCredits ?? data.credits;
+          if (typeof val === 'number') {
+            updateCreditsDisplay(val);
           }
+          userEmailDisplay.textContent = data.user?.email || "user@sinergivisual.com";
+          accountEmail.textContent = data.user?.email || "user@sinergivisual.com";
         }
       } catch (e) {
         console.warn("Profile fetch error:", e);
@@ -2206,7 +2227,7 @@
     });
 
     // ==========================================
-    // 11. MARKDOWN RENDERING & TAB FILTERING
+    // 12. MARKDOWN RENDERING & TAB FILTERING
     // ==========================================
     function renderStudioOutput(markdownText, activeFilter = 'all') {
       if (!window.marked) {
@@ -2276,7 +2297,7 @@
     });
 
     // ==========================================
-    // 12. GENERATE STUDIO MASTER PROMPT (Consumes 1 Credit)
+    // 13. GENERATE STUDIO MASTER PROMPT (Consumes 1 Credit)
     // ==========================================
     generateStudioBtn.addEventListener("click", async () => {
       const product_name = productNameInput.value.trim();
@@ -2341,7 +2362,7 @@
           additional_notes: additionalNotesInput.value.trim(),
         };
 
-        const response = await fetch("/api/generate-prompt", {
+        const { response, data } = await apiFetch("api/generate-prompt", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -2350,24 +2371,13 @@
           body: JSON.stringify(payload),
         });
 
-        if (response.status === 403) {
-          openTopupModal();
-          return;
-        }
-
-        const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("application/json")) {
-          throw new Error("Respon server bermasalah (non-JSON). Silakan coba beberapa saat lagi.");
-        }
-
-        const data = await response.json();
-        if (data.error_code === 'INSUFFICIENT_CREDITS' || response.status === 403) {
+        if (response.status === 403 || data.error_code === 'INSUFFICIENT_CREDITS') {
           openTopupModal();
           return;
         }
 
         if (!response.ok || !data.success) {
-          throw new Error(data.message || data.error || "Gagal menghasilkan prompt studio.");
+          throw new Error(data.message || data.error || `Gagal menghasilkan prompt studio (HTTP ${response.status}).`);
         }
 
         // Update credits immediately with data.remainingCredits
@@ -2419,7 +2429,7 @@
     });
 
     // ==========================================
-    // 13. COPY & DOWNLOAD ACTIONS
+    // 14. COPY & DOWNLOAD ACTIONS
     // ==========================================
     copyAllBtn.addEventListener("click", async () => {
       if (!currentRawPromptOutput) return;
