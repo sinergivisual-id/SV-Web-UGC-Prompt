@@ -623,7 +623,7 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Start Server
+// Start Server (cPanel Phusion Passenger & Local Dev Compatible)
 app.listen(PORT, () => {
-  console.log(`🚀 Sinergi Visual UGC Studio Server running at http://localhost:${PORT}`);
+  console.log(`Server is running on port ${PORT}`);
 });
