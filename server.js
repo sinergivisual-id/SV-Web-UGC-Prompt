@@ -13,7 +13,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 // Initialize Supabase Client with Service Role Key & WebSocket Transport (Node.js 20 compatible)
 const supabaseUrl = process.env.SUPABASE_URL || 'https://krrymebldnmuznwbbmmz.supabase.co';
@@ -631,7 +630,9 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Start Server (cPanel Phusion Passenger & Local Dev Compatible)
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
+
+export default app;
