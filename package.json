@@ -1,0 +1,28 @@
+{
+  "name": "ugc-prompt-generator",
+  "version": "1.0.0",
+  "description": "UGC Prompt & Video Script Generator powered by Express, Supabase Auth, and OpenAI gpt-4o-mini",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "ugc",
+    "prompt-generator",
+    "openai",
+    "supabase",
+    "express",
+    "tailwind"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "openai": "^4.86.1"
+  }
+}

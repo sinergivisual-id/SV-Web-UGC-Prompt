@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Sinergi Visual (SV) UGC Prompt & Script Generator</title>
+  <meta name="description"
+    content="Studio AI Vision & UGC Video Prompt Engineering #1 untuk Google Flow, Kling AI, Dreamina, dan Naskah Siap Syuting." />
+
+  <!-- Google Font: Roboto & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN with Typography Plugin -->
+  <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Roboto"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              300: '#c4b5fd',
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              800: '#5b21b6',
+              900: '#4c1d95',
+              950: '#2e1065',
+            },
+            sv: {
+              dark: '#070b14',
+              card: '#0d1322',
+              card2: '#11182c',
+              border: '#1e293b',
+              accent: '#3b82f6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Supabase JS CDN (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom Responsive Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Hide horizontal scrollbar while keeping functionality */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      touch-action: manipulation;
+    }
+
+    /* Dark Mode Glass Cards */
+    .dark .glass-card {
+      background: rgba(13, 19, 34, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dark .glass-card-hover:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+      box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Light Mode Clean Cards */
+    html:not(.dark) body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    html:not(.dark) .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 1);
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    html:not(.dark) .glass-card-hover:hover {
+      border-color: rgba(59, 130, 246, 0.5);
+      box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.1);
+    }
+
+    /* Touch-friendly Pill Selection Buttons */
+    .pill-btn {
+      transition: all 0.15s ease-in-out;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #ffffff !important;
+      font-weight: 700;
+      border-color: #60a5fa;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Styled Script Output Typography */
+    .script-render-area {
+      line-height: 1.7;
+    }
+
+    .dark .script-render-area {
+      color: #e2e8f0;
+    }
+
+    html:not(.dark) .script-render-area {
+      color: #1e293b;
+    }
+
+    .script-render-area h1 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(to right, #3b82f6, #8b5cf6);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    @media (min-width: 640px) {
+      .script-render-area h1 {
+        font-size: 1.35rem;
+      }
+    }
+
+    .script-render-area h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dark .script-render-area h2 {
+      color: #93c5fd;
+    }
+
+    html:not(.dark) .script-render-area h2 {
+      color: #1d4ed8;
+    }
+
+    .script-render-area h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 1.15rem;
+      margin-bottom: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Section Highlights */
+    .script-render-area .section-hook {
+      background: rgba(239, 68, 68, 0.12);
+      border-left: 4px solid #ef4444;
+      color: #ef4444;
+    }
+
+    .script-render-area .section-problem {
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 4px solid #f59e0b;
+      color: #f59e0b;
+    }
+
+    .script-render-area .section-solution {
+      background: rgba(16, 185, 129, 0.12);
+      border-left: 4px solid #10b981;
+      color: #10b981;
+    }
+
+    .script-render-area .section-cta {
+      background: rgba(168, 85, 247, 0.12);
+      border-left: 4px solid #a855f7;
+      color: #a855f7;
+    }
+
+    .script-render-area .section-scene {
+      background: rgba(59, 130, 246, 0.12);
+      border-left: 4px solid #3b82f6;
+      color: #3b82f6;
+    }
+
+    .dark .script-render-area pre {
+      background-color: #050811 !important;
+      border: 1px solid #1e293b;
+      color: #38bdf8;
+    }
+
+    html:not(.dark) .script-render-area pre {
+      background-color: #f1f5f9 !important;
+      border: 1px solid #cbd5e1;
+      color: #0369a1;
+    }
+
+    .script-render-area pre {
+      border-radius: 0.75rem;
+      padding: 0.85rem;
+      margin: 0.75rem 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      word-break: normal;
+      white-space: pre;
+    }
+
+    .script-render-area ul {
+      margin-top: 0.4rem;
+      margin-bottom: 0.8rem;
+      padding-left: 1.25rem;
+      list-style-type: disc;
+    }
+
+    .script-render-area li {
+      margin-bottom: 0.35rem;
+    }
+
+    .dark .script-render-area strong {
+      color: #ffffff;
+    }
+
+    html:not(.dark) .script-render-area strong {
+      color: #0f172a;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-[#070b14] text-gray-100 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+
+  <!-- Ambient Background Glow FX -->
+  <div
+    class="fixed top-0 left-1/4 w-[28rem] sm:w-[36rem] h-[28rem] sm:h-[36rem] bg-blue-600/10 rounded-full blur-3xl pointer-events-none -z-10 dark:opacity-100 opacity-30">
+  </div>
+  <div
+    class="fixed top-1/3 right-1/4 w-[24rem] sm:w-[32rem] h-[24rem] sm:h-[32rem] bg-indigo-600/10 rounded-full blur-3xl pointer-events-none -z-10 dark:opacity-100 opacity-30">
+  </div>
+
+  <!-- Toast Notification Container (Mobile Optimized) -->
+  <div id="toast-container"
+    class="fixed top-3 sm:top-5 right-3 sm:right-5 left-3 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none max-w-sm sm:w-auto">
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: KUOTA KREDIT HABIS (TOP-UP VIA WHATSAPP ADMIN)   -->
+  <!-- ======================================================== -->
+  <div id="topup-modal"
+    class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+    <div
+      class="glass-card rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-amber-500/40 space-y-4 sm:space-y-5 text-center transform scale-95 transition-transform duration-200 max-h-[90vh] overflow-y-auto"
+      id="topup-modal-content">
+
+      <div
+        class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center shadow-lg shadow-amber-500/20">
+        <i data-lucide="coins" class="w-7 h-7 sm:w-8 sm:h-8"></i>
+      </div>
+
+      <div class="space-y-1">
+        <h3 class="text-base sm:text-lg font-black dark:text-white text-slate-900">Kuota Kredit Habis</h3>
+        <p class="text-xs text-gray-400 leading-relaxed">
+          Setiap proses AI Vision &amp; Generate Studio membutuhkan <strong>1 Kredit</strong>. Saldo Anda saat ini
+          adalah <strong class="text-amber-400" id="modal-curr-credits">0 Kredit</strong>.
+        </p>
+      </div>
+
+      <!-- Pricing / Benefit Info Box -->
+      <div
+        class="p-3.5 sm:p-4 rounded-xl dark:bg-gray-900/90 bg-amber-50/80 border dark:border-gray-800 border-amber-200 text-xs space-y-2 text-left">
+        <div class="flex items-center justify-between font-bold dark:text-gray-200 text-slate-800">
+          <span>Paket Top-Up Kuota Studio</span>
+          <span class="text-emerald-500 font-bold">Mulai Rp 49.000</span>
+        </div>
+        <ul class="text-[11px] dark:text-gray-400 text-slate-600 space-y-1 list-disc pl-4">
+          <li>50 - 500 Kredit Token Instan</li>
+          <li>Akses Master Prompt Google Flow, Kling &amp; Dreamina</li>
+          <li>Aktivasi Langsung via Admin Sinergi Visual</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <a href="https://wa.me/628211282852?text=Halo%20Admin%20Sinergi%20Visual,%20kuota%20kredit%20lisensi%20UGC%20Studio%20saya%20habis,%20saya%20ingin%20beli%20/%20top-up%20kredit%20baru."
+          target="_blank" rel="noopener noreferrer"
+          class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 transition-all transform active:scale-[0.98]">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>Beli / Top-Up Kredit via WhatsApp</span>
+        </a>
+        <button type="button" id="close-topup-btn"
+          class="w-full py-2.5 text-xs font-semibold text-gray-400 hover:text-gray-200 transition-colors cursor-pointer">
+          Tutup
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: INFORMASI LISENSI & AKUN STUDIO                   -->
+  <!-- ======================================================== -->
+  <div id="account-modal"
+    class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+    <div
+      class="glass-card rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border dark:border-gray-700 border-slate-200 space-y-4 sm:space-y-5 transform scale-95 transition-transform duration-200 max-h-[90vh] overflow-y-auto"
+      id="account-modal-content">
+
+      <div class="flex items-center justify-between border-b dark:border-gray-800 border-slate-200 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-xl bg-blue-500/20 text-blue-400">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold dark:text-white text-slate-900">Informasi Lisensi &amp; Studio
+            </h3>
+            <p class="text-[11px] text-gray-400">Status autentikasi dan kuota AI Studio Anda</p>
+          </div>
+        </div>
+        <button id="close-account-btn"
+          class="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Account Info Cards Grid -->
+      <div class="space-y-2.5 text-xs">
+        <div
+          class="p-3 rounded-xl dark:bg-gray-900/90 bg-slate-100 border dark:border-gray-800 border-slate-200 flex items-center justify-between">
+          <span class="text-gray-400">Email Terdaftar:</span>
+          <span id="account-email"
+            class="font-bold dark:text-white text-slate-900 font-mono truncate max-w-[180px] sm:max-w-none">user@example.com</span>
+        </div>
+
+        <div
+          class="p-3 rounded-xl dark:bg-gray-900/90 bg-slate-100 border dark:border-gray-800 border-slate-200 flex items-center justify-between">
+          <span class="text-gray-400">Status Lisensi:</span>
+          <span
+            class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold text-[11px]">
+            Active Pro Studio
+          </span>
+        </div>
+
+        <div
+          class="p-3 rounded-xl dark:bg-gray-900/90 bg-slate-100 border dark:border-gray-800 border-slate-200 flex items-center justify-between">
+          <span class="text-gray-400">Sisa Kuota Kredit:</span>
+          <div class="flex items-center gap-2">
+            <span id="account-credits" class="text-base font-black text-amber-400 font-mono">0 Kredit</span>
+            <button id="account-topup-btn"
+              class="px-2.5 py-1 rounded-lg bg-blue-600/30 text-blue-400 hover:bg-blue-600 hover:text-white text-[10px] font-bold transition-all cursor-pointer">
+              Top-Up +
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="p-3 rounded-xl dark:bg-gray-900/90 bg-slate-100 border dark:border-gray-800 border-slate-200 space-y-1.5">
+          <span class="text-gray-400 block font-bold">Infrastruktur: Sinergi Visual High-Speed AI Engine</span>
+          <ul class="text-[11px] dark:text-gray-300 text-slate-700 space-y-1 list-disc pl-4">
+            <li><strong>AI Vision Engine v2.4:</strong> Ultra-HD Deep Attribute &amp; Packaging Extraction</li>
+            <li><strong>Neural Scriptwriting Engine:</strong> High-Conversion UGC Voiceover</li>
+            <li><strong>Google Flow &amp; Kling Optimizer:</strong> 10s Continuous Anchor DNA</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="close-account-btn-2"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl dark:bg-gray-800 bg-slate-200 dark:hover:bg-gray-700 hover:bg-slate-300 text-xs font-semibold dark:text-white text-slate-800 transition-all cursor-pointer">
+          Tutup
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- DRAWER: RIWAYAT PROMPT (RESPONSIVE FULL-WIDTH ON MOBILE) -->
+  <!-- ======================================================== -->
+  <div id="history-drawer"
+    class="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+    <div
+      class="w-full sm:max-w-md h-full dark:bg-[#0d1322] bg-white border-l dark:border-gray-800 border-slate-200 shadow-2xl p-4 sm:p-6 flex flex-col space-y-4 transform translate-x-full transition-transform duration-300"
+      id="history-drawer-content">
+
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between border-b dark:border-gray-800 border-slate-200 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-xl bg-blue-500/20 text-blue-400">
+            <i data-lucide="history" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold dark:text-white text-slate-900">Riwayat Prompt Studio</h3>
+            <p class="text-[11px] text-gray-400">Prompt dan naskah yang pernah Anda buat</p>
+          </div>
+        </div>
+        <button id="close-history-btn"
+          class="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer"
+          title="Tutup Riwayat">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- History Items List Container -->
+      <div id="history-list" class="flex-1 overflow-y-auto space-y-3 pr-1">
+        <!-- Loading History -->
+        <div id="history-loading" class="text-center py-10 space-y-2">
+          <div class="w-8 h-8 rounded-full border-2 border-blue-500/30 border-t-blue-500 animate-spin mx-auto"></div>
+          <p class="text-xs text-gray-400">Memuat riwayat prompt...</p>
+        </div>
+
+        <!-- Empty History -->
+        <div id="history-empty" class="hidden text-center py-16 space-y-2">
+          <i data-lucide="film" class="w-10 h-10 text-gray-600 mx-auto"></i>
+          <p class="text-xs text-gray-400 font-medium">Belum ada riwayat prompt yang tersimpan.</p>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div
+        class="pt-2 border-t dark:border-gray-800 border-slate-200 flex items-center justify-between text-xs text-gray-400">
+        <span>Tersimpan aman di Cloud</span>
+        <button id="refresh-history-btn"
+          class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Refresh
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- STATE 1: AUTHENTICATION / LOGIN VIEW                     -->
+  <!-- ======================================================== -->
+  <div id="auth-view" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+    <div class="w-full max-w-md space-y-5 sm:space-y-6">
+
+      <!-- Brand Logo / Header (Dynamic Theme Logo) -->
+      <div class="text-center space-y-2">
+        <a href="https://sinergivisual.my.id" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center justify-center mb-1 hover:scale-105 transition-transform"
+          title="Sinergi Visual">
+          <img src="logo.png" alt="Sinergi Visual Logo Dark"
+            class="h-11 sm:h-12 w-auto object-contain hidden dark:block"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <img src="logo1.png" alt="Sinergi Visual Logo Light"
+            class="h-11 sm:h-12 w-auto object-contain block dark:hidden"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div
+            class="hidden p-3 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 shadow-xl shadow-blue-500/25">
+            <span class="text-xl font-black tracking-wider text-white">SV</span>
+          </div>
+        </a>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight dark:text-white text-slate-900">
+          Sinergi Visual UGC Studio
+        </h1>
+        <p class="text-xs sm:text-sm text-gray-400">
+          Studio Generator Master Prompt &amp; Scene AI Video UGC #1
+        </p>
+      </div>
+
+      <!-- Login Card -->
+      <div class="glass-card rounded-2xl p-5 sm:p-8 shadow-2xl space-y-5 sm:space-y-6">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-bold dark:text-white text-slate-900 flex items-center gap-2">
+            <i data-lucide="log-in" class="w-5 h-5 text-blue-400"></i> Masuk ke Studio
+          </h2>
+          <p class="text-xs text-gray-400">Gunakan akun lisensi Anda untuk membuka akses studio prompt.</p>
+        </div>
+
+        <!-- Auth Error Alert -->
+        <div id="auth-error"
+          class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-start gap-2.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
+          <span id="auth-error-msg">Terjadi kesalahan.</span>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <!-- Email Input -->
+          <div>
+            <label for="login-email"
+              class="block text-xs font-semibold uppercase tracking-wider dark:text-gray-300 text-slate-700 mb-1.5">
+              Email Pengguna
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+              </div>
+              <input type="email" id="login-email" required placeholder="nama@email.com"
+                class="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-xl dark:bg-gray-900/90 bg-white border dark:border-gray-800 border-slate-300 text-sm dark:text-gray-100 text-slate-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
+            </div>
+          </div>
+
+          <!-- Password Input -->
+          <div>
+            <label for="login-password"
+              class="block text-xs font-semibold uppercase tracking-wider dark:text-gray-300 text-slate-700 mb-1.5">
+              Password
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </div>
+              <input type="password" id="login-password" required placeholder="••••••••"
+                class="w-full pl-10 pr-10 py-2.5 sm:py-3 rounded-xl dark:bg-gray-900/90 bg-white border dark:border-gray-800 border-slate-300 text-sm dark:text-gray-100 text-slate-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
+              <button type="button" id="toggle-pwd-btn"
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-500 hover:text-gray-300 transition-colors p-2"
+                title="Lihat Password">
+                <i data-lucide="eye" id="toggle-pwd-icon" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Login Submit Button -->
+          <button type="submit" id="login-submit-btn"
+            class="w-full py-3 sm:py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition-all duration-200 transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+            <span id="login-btn-text">Masuk Sekarang</span>
+            <i data-lucide="arrow-right" id="login-btn-icon" class="w-4 h-4"></i>
+            <svg id="login-spinner" class="hidden animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+          </button>
+        </form>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t dark:border-gray-800 border-slate-200"></div>
+          <span class="flex-shrink mx-3 text-xs text-gray-500 uppercase tracking-widest font-medium">Atau</span>
+          <div class="flex-grow border-t dark:border-gray-800 border-slate-200"></div>
+        </div>
+
+        <!-- WhatsApp CTA Card -->
+        <div class="p-3.5 sm:p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/20 text-center space-y-2">
+          <div class="text-xs text-emerald-300 font-medium">
+            Belum memiliki akun lisensi Sinergi Visual?
+          </div>
+          <a href="https://wa.me/628211282852?text=Halo%20Admin%20Sinergi%20Visual,%20saya%20tertarik%20membeli%20lisensi%20UGC%20Prompt%20Generator"
+            target="_blank" rel="noopener noreferrer"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/40 transition-all transform active:scale-[0.99]">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Beli Lisensi / Chat Admin</span>
+          </a>
+        </div>
+
+      </div>
+
+      <p class="text-center text-xs text-gray-500">
+        &copy; 2026 Sinergi Visual (SV) Studio. All rights reserved.
+      </p>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- STATE 2: STUDIO DASHBOARD VIEW (AUTHENTICATED)           -->
+  <!-- ======================================================== -->
+  <div id="dashboard-view" class="hidden flex-1 flex flex-col">
+
+    <!-- Top Navbar Bar (Mobile Optimized Single Row) -->
+    <header
+      class="border-b dark:border-gray-800/80 border-slate-200 dark:bg-[#070b14]/95 bg-white/95 backdrop-blur-xl sticky top-0 z-30 transition-colors">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+
+        <!-- Left: Interactive Dynamic Theme Logo -->
+        <a href="https://sinergivisual.my.id" target="_blank" rel="noopener noreferrer" id="brand-logo-btn"
+          class="flex items-center gap-2 group cursor-pointer flex-shrink-0" title="Kunjungi Website Sinergi Visual">
+          <div class="h-8 sm:h-9 flex items-center justify-center">
+            <img src="logo.png" alt="Sinergi Visual Logo Dark"
+              class="h-7 sm:h-9 w-auto max-h-9 object-contain hidden dark:block group-hover:scale-105 transition-transform"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <img src="logo1.png" alt="Sinergi Visual Logo Light"
+              class="h-7 sm:h-9 w-auto max-h-9 object-contain block dark:hidden group-hover:scale-105 transition-transform"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <!-- Fallback if image not loaded -->
+            <div
+              class="hidden w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-xs sm:text-base shadow-lg shadow-blue-500/25">
+              SV
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <span
+                class="font-black text-sm sm:text-lg tracking-tight dark:text-white text-slate-900 group-hover:text-blue-500 transition-colors">
+                Sinergi Visual
+              </span>
+              <span
+                class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-blue-500/20 text-blue-500 border border-blue-500/30 rounded-full">
+                Studio
+              </span>
+            </div>
+            <p class="text-[9px] sm:text-[10px] text-gray-400 hidden sm:block">AI Vision &amp; UGC Prompt Studio</p>
+          </div>
+        </a>
+
+        <!-- Center: Official Social Media Links (Visible on Tablets & Desktops) -->
+        <nav class="hidden md:flex items-center gap-1.5 lg:gap-2">
+          <!-- Website -->
+          <a href="https://sinergivisual.my.id" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 lg:px-3 py-1.5 rounded-lg dark:bg-gray-800/60 bg-slate-100 hover:dark:bg-blue-600/20 hover:bg-blue-50 border dark:border-gray-700/60 border-slate-200 text-xs font-semibold dark:text-gray-300 text-slate-700 hover:text-blue-500 flex items-center gap-1.5 transition-all"
+            title="Kunjungi Website Resmi Sinergi Visual">
+            <i data-lucide="globe" class="w-3.5 h-3.5 text-blue-500"></i>
+            <span>Website</span>
+          </a>
+
+          <!-- Instagram -->
+          <a href="https://instagram.com/sinergivisual.id" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 lg:px-3 py-1.5 rounded-lg dark:bg-gray-800/60 bg-slate-100 hover:dark:bg-pink-600/20 hover:bg-pink-50 border dark:border-gray-700/60 border-slate-200 text-xs font-semibold dark:text-gray-300 text-slate-700 hover:text-pink-500 flex items-center gap-1.5 transition-all"
+            title="Follow Instagram Sinergi Visual">
+            <svg class="w-3.5 h-3.5 text-pink-500 fill-current" viewBox="0 0 24 24">
+              <path
+                d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+            </svg>
+            <span>Instagram</span>
+          </a>
+
+          <!-- TikTok -->
+          <a href="https://tiktok.com/@sinergivisual.id" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 lg:px-3 py-1.5 rounded-lg dark:bg-gray-800/60 bg-slate-100 hover:dark:bg-purple-600/20 hover:bg-purple-50 border dark:border-gray-700/60 border-slate-200 text-xs font-semibold dark:text-gray-300 text-slate-700 hover:text-purple-500 flex items-center gap-1.5 transition-all"
+            title="Follow TikTok Sinergi Visual">
+            <svg class="w-3.5 h-3.5 text-purple-400 fill-current" viewBox="0 0 24 24">
+              <path
+                d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z" />
+            </svg>
+            <span>TikTok</span>
+          </a>
+        </nav>
+
+        <!-- Right: Real-time Credit, History Icon, Theme Toggle, Account, Logout (Aligned for Mobile) -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+
+          <!-- Real-Time Saldo Kredit Badge (Compact on Mobile) -->
+          <button id="credit-badge-btn"
+            class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-500 text-xs font-bold shadow-sm transition-all cursor-pointer"
+            title="Klik untuk info kuota / top-up">
+            <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span id="user-credits-badge" class="font-mono">
+              <span id="credit-count-display">--</span>
+            </span>
+            <span class="hidden sm:inline">Kredit</span>
+          </button>
+
+          <!-- Riwayat Icon Button (Opens Drawer) -->
+          <button id="history-btn"
+            class="p-1.5 sm:p-2 rounded-lg dark:bg-gray-800/90 bg-slate-100 hover:dark:bg-gray-700 hover:bg-slate-200 border dark:border-gray-700/80 border-slate-300 text-gray-400 dark:hover:text-white hover:text-slate-900 transition-all cursor-pointer"
+            title="Riwayat Prompt Studio">
+            <i data-lucide="history" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Real-Time Theme Toggle Button (Dark / Light) -->
+          <button id="theme-btn"
+            class="p-1.5 sm:p-2 rounded-lg dark:bg-gray-800/90 bg-slate-100 hover:dark:bg-gray-700 hover:bg-slate-200 border dark:border-gray-700/80 border-slate-300 text-gray-400 dark:hover:text-white hover:text-slate-900 transition-all cursor-pointer"
+            title="Ganti Mode Tema (Dark / Light)">
+            <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+          </button>
+
+          <!-- User Email Chip (Clickable to open License Modal) -->
+          <button id="account-chip-btn"
+            class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg dark:bg-gray-900/90 bg-slate-100 hover:dark:bg-gray-800 hover:bg-slate-200 border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-300 text-slate-700 transition-all cursor-pointer"
+            title="Lihat Detail Lisensi & Akun">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span id="user-email-display" class="truncate max-w-[120px]">user@sinergivisual.com</span>
+          </button>
+
+          <!-- Logout Button -->
+          <button id="logout-btn"
+            class="p-1.5 sm:px-3 sm:py-1.5 rounded-lg dark:bg-gray-800/90 bg-slate-100 hover:bg-red-500/20 hover:text-red-500 hover:border-red-500/30 border dark:border-gray-700/80 border-slate-300 text-xs font-medium dark:text-gray-300 text-slate-700 flex items-center gap-1.5 transition-all cursor-pointer"
+            title="Keluar dari akun">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Logout</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Studio Workspace (Responsive 1-Col Mobile / 2-Col Desktop) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
+
+      <!-- HERO BANNER SECTION -->
+      <section class="glass-card rounded-2xl p-4 sm:p-6 lg:p-8 relative overflow-hidden">
+        <div
+          class="absolute -right-10 -bottom-10 w-48 sm:w-64 h-48 sm:h-64 bg-blue-600/10 rounded-full blur-2xl pointer-events-none">
+        </div>
+        <div class="space-y-1.5 sm:space-y-2 max-w-4xl relative z-10">
+          <div
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-500 text-[10px] sm:text-xs font-semibold">
+            <i data-lucide="sparkles" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+            <span>Studio Generator Prompt Video UGC #1</span>
+          </div>
+          <h1
+            class="text-xl sm:text-2xl lg:text-4xl font-black dark:text-white text-slate-900 tracking-tight leading-tight">
+            UGC Prompt &amp; Script Generator
+          </h1>
+          <p class="text-xs sm:text-sm dark:text-gray-300 text-slate-600 leading-relaxed">
+            Deteksi atribut produk dari foto via AI Vision, lalu rancang Master Prompt dan scene-by-scene video studio
+            (Google Flow 10s/scene, Kling, Dreamina) lengkap dengan naskah Bahasa Indonesia siap syuting.
+          </p>
+        </div>
+      </section>
+
+      <!-- TWO COLUMN WORKSPACE (STACKED ON MOBILE) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start">
+
+        <!-- ======================================================== -->
+        <!-- LEFT COLUMN: INPUT CONTROLS & VISION (5 COLS DESKTOP)   -->
+        <!-- ======================================================== -->
+        <div class="lg:col-span-5 space-y-4 sm:space-y-6">
+
+          <!-- CARD 1: FOTO PRODUK & AUTO-DETECT -->
+          <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-3.5 sm:space-y-4">
+            <div
+              class="flex items-center justify-between border-b dark:border-gray-800 border-slate-200 pb-2.5 sm:pb-3">
+              <h2 class="text-xs sm:text-base font-bold dark:text-white text-slate-900 flex items-center gap-2">
+                <span
+                  class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-blue-500/20 text-blue-500 flex items-center justify-center text-[10px] sm:text-xs font-black">1</span>
+                <span>Foto Produk &amp; Auto-Detect (AI Vision Engine v2.4)</span>
+              </h2>
+            </div>
+
+            <!-- Upload Area Drag & Drop -->
+            <div id="drop-zone"
+              class="border-2 border-dashed dark:border-gray-700 border-slate-300 hover:border-blue-500 rounded-xl p-4 sm:p-5 text-center dark:bg-gray-900/60 bg-slate-50 hover:dark:bg-gray-900/90 transition-all cursor-pointer relative group">
+              <input type="file" id="product-image-input" accept="image/png, image/jpeg, image/webp" class="hidden" />
+
+              <!-- Empty Upload State -->
+              <div id="upload-empty-state" class="space-y-1.5 sm:space-y-2">
+                <div
+                  class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-500/10 text-blue-500 mx-auto flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <i data-lucide="image-plus" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <div class="text-xs">
+                  <span class="font-bold dark:text-white text-slate-900">Upload Foto Produk</span>
+                  <span class="text-gray-400"> atau tap di sini</span>
+                </div>
+                <p class="text-[10px] text-gray-500">Format PNG, JPG, WebP (Maks. 10MB)</p>
+              </div>
+
+              <!-- Preview State -->
+              <div id="upload-preview-state" class="hidden flex items-center gap-3">
+                <img id="image-preview"
+                  class="w-14 h-14 sm:w-16 sm:h-16 object-cover rounded-lg border dark:border-gray-700 border-slate-300"
+                  alt="Preview Foto" />
+                <div class="text-left flex-1 min-w-0">
+                  <p id="image-filename" class="text-xs font-bold dark:text-white text-slate-900 truncate">
+                    foto_produk.jpg</p>
+                  <p id="image-filesize" class="text-[10px] text-gray-400">1.2 MB</p>
+                  <button type="button" id="remove-image-btn"
+                    class="text-[11px] text-red-500 hover:text-red-400 font-semibold mt-1 flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i> Hapus Foto
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Button Auto-detect Vision AI -->
+            <button type="button" id="detect-vision-btn" disabled
+              class="w-full py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 dark:border-blue-500/30 border-blue-400/40 border font-bold text-xs flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+              <i data-lucide="sparkles" id="vision-btn-icon" class="w-4 h-4"></i>
+              <span id="vision-btn-text">🔍 Auto-detect atribut via AI Vision Engine (1 Kredit)</span>
+              <svg id="vision-spinner" class="hidden animate-spin h-4 w-4 text-blue-400" fill="none"
+                viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+            </button>
+
+            <!-- SUB-SECTION: SPESIFIKASI PRODUK -->
+            <div class="border-t dark:border-gray-800/80 border-slate-200 pt-3.5 sm:pt-4 space-y-3 sm:space-y-3.5">
+              <div
+                class="flex items-center gap-2 text-xs font-bold dark:text-gray-300 text-slate-700 uppercase tracking-wider">
+                <i data-lucide="package" class="w-4 h-4 text-blue-500"></i>
+                <span>📦 Spesifikasi Produk (Editable)</span>
+              </div>
+
+              <!-- Nama Produk -->
+              <div>
+                <label for="product_name"
+                  class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                  Nama Produk &amp; Klaim Utama <span class="text-blue-500">*</span>
+                </label>
+                <textarea id="product_name" rows="2" required
+                  placeholder="Contoh: Serum Brightening Niacinamide 10% (mencerahkan flek hitam & glowing dalam 7 hari)"
+                  class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs sm:text-sm dark:text-gray-100 text-slate-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"></textarea>
+              </div>
+
+              <!-- Kategori Produk (Exact 8 Categories) -->
+              <div>
+                <label for="category"
+                  class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                  Kategori Produk
+                </label>
+                <select id="category"
+                  class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs sm:text-sm dark:text-gray-100 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all cursor-pointer">
+                  <option value="Fashion & Aksesoris">👗 Fashion &amp; Aksesoris</option>
+                  <option value="Skincare & Kecantikan" selected>💄 Skincare &amp; Kecantikan</option>
+                  <option value="Gadget & Elektronik">📱 Gadget &amp; Elektronik</option>
+                  <option value="Makanan & Minuman (F&B)">🍔 Makanan &amp; Minuman (F&B)</option>
+                  <option value="Kesehatan & Kebugaran">💪 Kesehatan &amp; Kebugaran</option>
+                  <option value="Home & Living">🏠 Home &amp; Living</option>
+                  <option value="Produk Digital & Jasa">💻 Produk Digital &amp; Jasa</option>
+                  <option value="Lainnya">✨ Lainnya</option>
+                </select>
+              </div>
+
+              <!-- Kemasan & Tekstur Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                <div>
+                  <label for="packaging_type"
+                    class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                    Bentuk Kemasan
+                  </label>
+                  <input type="text" id="packaging_type" placeholder="Misal: Botol Kaca Pipet Dropper"
+                    class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
+                </div>
+
+                <div>
+                  <label for="texture_material"
+                    class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                    Bahan / Tekstur
+                  </label>
+                  <input type="text" id="texture_material" placeholder="Misal: Cairan serum kental bening"
+                    class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
+                </div>
+              </div>
+
+              <!-- Warna & Nuansa Kemasan -->
+              <div>
+                <label for="color_nuance"
+                  class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                  Warna &amp; Nuansa Kemasan
+                </label>
+                <input type="text" id="color_nuance"
+                  placeholder="Misal: Gradasi peach pastel dan putih bersih beraksen silver"
+                  class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
+              </div>
+
+            </div>
+          </div>
+
+          <!-- CARD 2: PARAMETER UGC & FORMAT VIDEO -->
+          <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
+            <div
+              class="flex items-center justify-between border-b dark:border-gray-800 border-slate-200 pb-2.5 sm:pb-3">
+              <h2 class="text-xs sm:text-base font-bold dark:text-white text-slate-900 flex items-center gap-2">
+                <span
+                  class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-[10px] sm:text-xs font-black">2</span>
+                <span>Parameter UGC &amp; Format Video (Google Flow / Veo)</span>
+              </h2>
+            </div>
+
+            <!-- PROFIL KREATOR UGC -->
+            <div class="space-y-3 sm:space-y-3.5">
+              <div
+                class="text-xs font-bold dark:text-gray-300 text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="user" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Profil Kreator UGC</span>
+              </div>
+
+              <!-- Gender Selection Pill Buttons (Touch Friendly) -->
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                  Gender Talent
+                </label>
+                <div class="grid grid-cols-3 gap-2" id="gender-group">
+                  <button type="button" data-val="Wanita"
+                    class="pill-btn active min-h-[40px] py-2 sm:py-2.5 px-2 rounded-xl border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-xs text-center cursor-pointer">
+                    👩 Wanita
+                  </button>
+                  <button type="button" data-val="Pria"
+                    class="pill-btn min-h-[40px] py-2 sm:py-2.5 px-2 rounded-xl border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-xs text-center text-gray-400 hover:text-gray-200 cursor-pointer">
+                    👨 Pria
+                  </button>
+                  <button type="button" data-val="Netral/Couple"
+                    class="pill-btn min-h-[40px] py-2 sm:py-2.5 px-2 rounded-xl border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-xs text-center text-gray-400 hover:text-gray-200 cursor-pointer">
+                    👥 Couple
+                  </button>
+                </div>
+              </div>
+
+              <!-- Usia Selection Pill Buttons (Touch Friendly) -->
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                  Rentang Usia Talent
+                </label>
+                <div class="grid grid-cols-3 gap-2" id="age-group">
+                  <button type="button" data-val="18-24"
+                    class="pill-btn min-h-[40px] py-2 sm:py-2.5 px-2 rounded-xl border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-xs text-center text-gray-400 hover:text-gray-200 cursor-pointer">
+                    18 - 24 thn
+                  </button>
+                  <button type="button" data-val="25-34"
+                    class="pill-btn active min-h-[40px] py-2 sm:py-2.5 px-2 rounded-xl border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-xs text-center cursor-pointer">
+                    25 - 34 thn
+                  </button>
+                  <button type="button" data-val="35-50+"
+                    class="pill-btn min-h-[40px] py-2 sm:py-2.5 px-2 rounded-xl border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-xs text-center text-gray-400 hover:text-gray-200 cursor-pointer">
+                    35 - 50+ thn
+                  </button>
+                </div>
+              </div>
+
+              <!-- Etnis & Persona -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                <div>
+                  <label for="creator_ethnicity"
+                    class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                    Etnis / Look Wajah
+                  </label>
+                  <select id="creator_ethnicity"
+                    class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all cursor-pointer">
+                    <option value="Indonesian / Southeast Asian" selected>🇮🇩 Indonesia / Southeast Asian</option>
+                    <option value="East Asian / Korean Look">🇰🇷 East Asian / Korean Look</option>
+                    <option value="Caucasian / Western">🇺🇸 Caucasian / Western</option>
+                    <option value="Middle Eastern / Arab Look">🇦🇪 Middle Eastern</option>
+                    <option value="Afro / Multi-ethnic">🌍 Multi-ethnic</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="creator_persona"
+                    class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                    Persona &amp; Vibe Bicara
+                  </label>
+                  <select id="creator_persona"
+                    class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all cursor-pointer">
+                    <option value="Skincare Enthusiast (Natural & Glowing)" selected>✨ Skincare / Beauty Enthusiast
+                    </option>
+                    <option value="Reviewer Heboh & Ceria (TikTok Style)">🔥 Reviewer Heboh &amp; Ceria</option>
+                    <option value="Edukatif Santai & Ilmiah (Dokter/Expert)">🎓 Edukatif &amp; Review Jujur</option>
+                    <option value="Curhat Relatable / Teman Dekat">🗣️ Curhat Santai Teman Dekat</option>
+                    <option value="Estetik & Minimalis (Silent Vlog)">🌿 Estetik &amp; Minimalis (ASMR)</option>
+                  </select>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- FORMAT & KONFIGURASI TEKNIS VIDEO -->
+            <div class="border-t dark:border-gray-800/80 border-slate-200 pt-3.5 sm:pt-4 space-y-3 sm:space-y-3.5">
+              <div
+                class="text-xs font-bold dark:text-gray-300 text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="video" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Format &amp; Konfigurasi Teknis Video</span>
+              </div>
+
+              <!-- Tipe Konsep Video -->
+              <div>
+                <label for="video_concept"
+                  class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                  Tipe Konsep Video
+                </label>
+                <select id="video_concept"
+                  class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all cursor-pointer">
+                  <option value="Problem-Solution / Before-After" selected>⚡ Problem-Solution / Before-After</option>
+                  <option value="Unboxing & First Impression">📦 Unboxing & First Impression</option>
+                  <option value="ASMR Sensory & Texture Review">🎧 ASMR Sensory & Texture Review</option>
+                  <option value="Day in My Life / Daily Routine">☀️ Day in My Life / Daily Routine</option>
+                  <option value="Myth Busters & Review Jujur">🔍 Myth Busters & Review Jujur</option>
+                  <option value="Flash Sale / FOMO Promo">🔥 Flash Sale / FOMO Promo Terbatas</option>
+                </select>
+              </div>
+
+              <!-- Durasi Video AI (Pill Tabs - Touch Friendly) -->
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                  Durasi Video AI
+                </label>
+                <div class="grid grid-cols-4 gap-1.5" id="duration-group">
+                  <button type="button" data-val="10s"
+                    class="pill-btn min-h-[38px] py-1.5 px-1 rounded-lg border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-[11px] text-center text-gray-400 hover:text-gray-200 cursor-pointer">
+                    10s (1 Scn)
+                  </button>
+                  <button type="button" data-val="20s"
+                    class="pill-btn min-h-[38px] py-1.5 px-1 rounded-lg border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-[11px] text-center text-gray-400 hover:text-gray-200 cursor-pointer">
+                    20s (2 Scn)
+                  </button>
+                  <button type="button" data-val="30s"
+                    class="pill-btn active min-h-[38px] py-1.5 px-1 rounded-lg border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-[11px] text-center cursor-pointer">
+                    30s (3 Scn)
+                  </button>
+                  <button type="button" data-val="60s"
+                    class="pill-btn min-h-[38px] py-1.5 px-1 rounded-lg border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-[11px] text-center text-gray-400 hover:text-gray-200 cursor-pointer">
+                    60s (6 Scn)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Aspek Rasio (Pill Tabs - Touch Friendly) -->
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                  Aspek Rasio Frame
+                </label>
+                <div class="grid grid-cols-3 gap-2" id="ratio-group">
+                  <button type="button" data-val="9:16"
+                    class="pill-btn active min-h-[38px] py-1.5 px-2 rounded-lg border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-xs text-center cursor-pointer">
+                    📱 9:16 (Vertical)
+                  </button>
+                  <button type="button" data-val="16:9"
+                    class="pill-btn min-h-[38px] py-1.5 px-2 rounded-lg border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-xs text-center text-gray-400 hover:text-gray-200 cursor-pointer">
+                    🖥️ 16:9 (Wide)
+                  </button>
+                  <button type="button" data-val="1:1"
+                    class="pill-btn min-h-[38px] py-1.5 px-2 rounded-lg border dark:border-gray-800 border-slate-300 dark:bg-gray-900/90 bg-white text-xs text-center text-gray-400 hover:text-gray-200 cursor-pointer">
+                    ⏹️ 1:1 (Square)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Setting Lokasi & Kamera/Lighting -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                <div>
+                  <label for="location_setting"
+                    class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                    Setting Lokasi
+                  </label>
+                  <select id="location_setting"
+                    class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all cursor-pointer">
+                    <option value="Kamar Estetik & Meja Rias (Warm Lighting)" selected>🛏️ Kamar Estetik & Meja Rias
+                    </option>
+                    <option value="Kamar Mandi Mewah / Wastafel Marmer">🚿 Kamar Mandi Wastafel Marmer</option>
+                    <option value="Dapur Modern & Meja Makan">🍳 Dapur Modern & Meja Makan</option>
+                    <option value="Living Room / Ruang Santai Minimalis">🛋️ Living Room Minimalis</option>
+                    <option value="Cafe Aesthetic Outdoor">☕ Cafe Aesthetic Outdoor</option>
+                    <option value="Studio Polos Clean Background">🎨 Studio Polos Clean Background</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="camera_lighting"
+                    class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                    Gaya Kamera &amp; Lighting
+                  </label>
+                  <select id="camera_lighting"
+                    class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all cursor-pointer">
+                    <option value="iPhone 15 Pro Front Camera (POV Handheld Selfie)" selected>📱 iPhone POV Handheld
+                      Selfie</option>
+                    <option value="Ring Light Natural (Soft Diffused Lighting)">💡 Ring Light Natural Diffused</option>
+                    <option value="Cinematic 4K 24fps (Shallow Depth of Field)">🎬 Cinematic 4K Shallow DOF</option>
+                    <option value="Golden Hour Sunlight (Cinematic Warmth)">🌅 Golden Hour Sunlight Warmth</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Target Platform AI Video -->
+              <div>
+                <label for="ai_platform"
+                  class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                  Target Platform AI Video Generator
+                </label>
+                <select id="ai_platform"
+                  class="w-full px-3 py-2 sm:py-2.5 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all cursor-pointer">
+                  <option value="Google Flow / Veo (10s Anchor DNA)" selected>✨ Google Flow / Veo (10s Anchor DNA)
+                  </option>
+                  <option value="Kling AI (High Motion Fidelity)">⚡ Kling AI (High Motion Fidelity)</option>
+                  <option value="Dreamina (CapCut Ecosystem)">🎨 Dreamina (CapCut Ecosystem)</option>
+                  <option value="Runway Gen-3 Alpha">🚀 Runway Gen-3 Alpha</option>
+                  <option value="Luma Dream Machine">💫 Luma Dream Machine</option>
+                  <option value="Hailuo / Minimax">🌊 Hailuo / Minimax</option>
+                </select>
+              </div>
+
+              <!-- Catatan Tambahan / Hook Khusus -->
+              <div>
+                <label for="additional_notes"
+                  class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                  Catatan Tambahan / Hook Khusus (Opsional)
+                </label>
+                <textarea id="additional_notes" rows="2"
+                  placeholder="Misal: Sebutkan diskon 50% di keranjang kuning, wajib perlihatkan close-up tekstur saat dioles"
+                  class="w-full px-3 py-2 rounded-xl dark:bg-gray-950/90 bg-white border dark:border-gray-800 border-slate-300 text-xs dark:text-gray-100 text-slate-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none"></textarea>
+              </div>
+
+            </div>
+
+            <!-- Tombol Utama: GENERATE UGC PROMPT STUDIO (Large Touch Area) -->
+            <button type="button" id="generate-studio-btn"
+              class="w-full py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:via-indigo-500 hover:to-purple-500 text-white font-black text-xs sm:text-base tracking-wide shadow-2xl shadow-blue-600/30 flex items-center justify-center gap-2 transition-all duration-200 transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+              <i data-lucide="zap" id="gen-studio-icon" class="w-4 h-4 sm:w-5 sm:h-5 fill-white"></i>
+              <span id="gen-studio-text">⚡ Generate UGC Prompt Studio (1 Kredit) &gt;</span>
+              <svg id="gen-studio-spinner" class="hidden animate-spin h-5 w-5 text-white" fill="none"
+                viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- RIGHT COLUMN: OUTPUT STUDIO (7 COLS DESKTOP)             -->
+        <!-- ======================================================== -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="glass-card rounded-2xl shadow-2xl overflow-hidden flex flex-col min-h-[550px] sm:min-h-[750px]">
+
+            <!-- Result Header Bar -->
+            <div
+              class="px-3.5 sm:px-5 py-3 sm:py-4 border-b dark:border-gray-800 border-slate-200 dark:bg-gray-900/90 bg-slate-50 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2">
+                <span
+                  class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-purple-500/20 text-purple-500 flex items-center justify-center text-[10px] sm:text-xs font-black">3</span>
+                <span class="text-xs sm:text-sm font-bold dark:text-white text-slate-900 truncate">Hasil Prompt Studio
+                  &amp; Naskah</span>
+                <span id="studio-status-badge"
+                  class="hidden px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wide uppercase bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 rounded-full sm:flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Siap Pakai
+                </span>
+              </div>
+
+              <!-- Header Actions (Copy / Download) -->
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="copy-all-btn" disabled
+                  class="px-2.5 sm:px-3 py-1.5 rounded-lg dark:bg-gray-800/90 bg-white hover:bg-blue-600/30 hover:border-blue-500/50 border dark:border-gray-700 border-slate-300 text-xs font-semibold dark:text-gray-300 text-slate-700 hover:text-blue-500 flex items-center gap-1 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  title="Salin Seluruh Output">
+                  <i data-lucide="copy" id="copy-all-icon" class="w-3.5 h-3.5"></i>
+                  <span id="copy-all-text">Copy</span>
+                </button>
+
+                <button id="download-studio-btn" disabled
+                  class="px-2.5 sm:px-3 py-1.5 rounded-lg dark:bg-gray-800/90 bg-white hover:bg-indigo-600/30 hover:border-indigo-500/50 border dark:border-gray-700 border-slate-300 text-xs font-semibold dark:text-gray-300 text-slate-700 hover:text-indigo-500 flex items-center gap-1 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  title="Download File .txt">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Download</span> .txt
+                </button>
+              </div>
+            </div>
+
+            <!-- TAB NAVIGATION (SMOOTH HORIZONTAL SWIPE ON MOBILE) -->
+            <div id="output-tabs-bar"
+              class="hidden px-3 sm:px-5 py-2 border-b dark:border-gray-800/80 border-slate-200 dark:bg-gray-950/80 bg-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap text-xs">
+              <button type="button" data-tab="all"
+                class="output-tab active flex-shrink-0 px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <span>✨ Semua Output</span>
+              </button>
+              <button type="button" data-tab="master"
+                class="output-tab flex-shrink-0 px-3 py-1.5 rounded-lg dark:bg-gray-900 bg-white text-gray-400 hover:text-white dark:border-gray-800 border-slate-200 font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>💎 Master Prompt (EN)</span>
+              </button>
+              <button type="button" data-tab="scenes"
+                class="output-tab flex-shrink-0 px-3 py-1.5 rounded-lg dark:bg-gray-900 bg-white text-gray-400 hover:text-white dark:border-gray-800 border-slate-200 font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="film" class="w-3.5 h-3.5"></i>
+                <span>🎞️ Scene Breakdown</span>
+              </button>
+              <button type="button" data-tab="script"
+                class="output-tab flex-shrink-0 px-3 py-1.5 rounded-lg dark:bg-gray-900 bg-white text-gray-400 hover:text-white dark:border-gray-800 border-slate-200 font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                <span>🎙️ Naskah Voiceover (ID)</span>
+              </button>
+              <button type="button" data-tab="negative"
+                class="output-tab flex-shrink-0 px-3 py-1.5 rounded-lg dark:bg-gray-900 bg-white text-gray-400 hover:text-white dark:border-gray-800 border-slate-200 font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                <span>🚫 Negative Box</span>
+              </button>
+            </div>
+
+            <!-- RESULT BODY CONTENT -->
+            <div class="flex-1 p-3.5 sm:p-6 flex flex-col relative dark:bg-gray-950/70 bg-white">
+
+              <!-- EMPTY STATE WITH 4 FEATURE PREVIEW BOXES -->
+              <div id="studio-empty-state"
+                class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 space-y-4 sm:space-y-6 my-auto">
+                <div
+                  class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl dark:bg-gray-900 bg-slate-100 dark:border-gray-800 border-slate-200 flex items-center justify-center text-blue-500 shadow-inner">
+                  <i data-lucide="clapperboard" class="w-6 h-6 sm:w-8 sm:h-8"></i>
+                </div>
+
+                <div class="text-center max-w-md space-y-1">
+                  <h3 class="text-sm sm:text-base font-bold dark:text-white text-slate-900">Studio Belum Memproduksi
+                    Prompt</h3>
+                  <p class="text-xs text-gray-400 leading-relaxed">
+                    Upload foto produk atau isi spesifikasi di atas, lalu klik <strong class="text-blue-500">Generate
+                      UGC Prompt Studio</strong> untuk merancang 4 paket output sekaligus:
+                  </p>
+                </div>
+
+                <!-- 4 Preview Feature Tags / Boxes -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-lg">
+                  <div
+                    class="p-3 rounded-xl dark:bg-gray-900/90 bg-slate-50 border dark:border-gray-800/90 border-slate-200 text-left space-y-1">
+                    <div class="flex items-center gap-2 text-blue-500 text-xs font-bold">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                      <span>1. Master Prompt Photorealistic EN</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400">DNA karakter, konsistensi wajah, 8K lighting, dan tekstur
+                      produk otentik.</p>
+                  </div>
+
+                  <div
+                    class="p-3 rounded-xl dark:bg-gray-900/90 bg-slate-50 border dark:border-gray-800/90 border-slate-200 text-left space-y-1">
+                    <div class="flex items-center gap-2 text-indigo-500 text-xs font-bold">
+                      <i data-lucide="film" class="w-3.5 h-3.5"></i>
+                      <span>2. Scene Prompts Anchor DNA 10s</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400">Prompt berurutan per 10 detik dengan camera motion &amp;
+                      continuous consistency.</p>
+                  </div>
+
+                  <div
+                    class="p-3 rounded-xl dark:bg-gray-900/90 bg-slate-50 border dark:border-gray-800/90 border-slate-200 text-left space-y-1">
+                    <div class="flex items-center gap-2 text-emerald-500 text-xs font-bold">
+                      <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                      <span>3. Naskah UGC Bahasa Indonesia</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400">Naskah voiceover siap syuting: Hook 3s, Problem, Solution, dan
+                      Strong CTA.</p>
+                  </div>
+
+                  <div
+                    class="p-3 rounded-xl dark:bg-gray-900/90 bg-slate-50 border dark:border-gray-800/90 border-slate-200 text-left space-y-1">
+                    <div class="flex items-center gap-2 text-purple-500 text-xs font-bold">
+                      <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                      <span>4. Negative Box Anti-Morphing</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400">Formula negative prompt universal untuk mencegah glitch,
+                      morphing &amp; bad anatomy.</p>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- LOADING STATE -->
+              <div id="studio-loading-state"
+                class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 sm:p-8 space-y-3 sm:space-y-4 my-auto">
+                <div class="relative">
+                  <div
+                    class="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-4 border-blue-500/20 border-t-blue-500 animate-spin">
+                  </div>
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-5 h-5 sm:w-6 sm:h-6 text-blue-400 animate-pulse"></i>
+                  </div>
+                </div>
+                <div class="space-y-1 max-w-sm">
+                  <h3 class="text-xs sm:text-sm font-bold dark:text-white text-slate-900">Sinergi Visual Engine
+                    Merancang Paket Studio...</h3>
+                  <p class="text-[11px] sm:text-xs text-gray-400 leading-relaxed">
+                    Menyusun Master Photorealistic DNA, scene motion anchors 10s, dan naskah voiceover konversi tinggi.
+                  </p>
+                </div>
+              </div>
+
+              <!-- FORMATTED OUTPUT CONTAINER -->
+              <div id="studio-content-container" class="hidden flex-1 flex flex-col">
+                <div id="studio-rendered-output"
+                  class="script-render-area flex-1 overflow-y-auto max-h-[600px] sm:max-h-[700px] pr-1 sm:pr-2"></div>
+              </div>
+
+            </div>
+
+            <!-- RESULT FOOTER STATS BAR -->
+            <div id="studio-result-footer"
+              class="hidden px-3.5 sm:px-5 py-2.5 sm:py-3 border-t dark:border-gray-800 border-slate-200 dark:bg-gray-900/70 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-gray-400">
+              <div class="flex items-center gap-2 sm:gap-3">
+                <span id="char-stat" class="font-mono dark:text-gray-300 text-slate-700">0 karakter</span>
+                <span class="text-gray-600">•</span>
+                <span id="word-stat" class="font-mono dark:text-gray-300 text-slate-700">0 kata</span>
+                <span class="text-gray-600">•</span>
+                <span id="duration-stat" class="text-blue-500 font-bold">~30s</span>
+              </div>
+              <span class="flex items-center gap-1 text-emerald-500 font-semibold text-[10px] sm:text-xs">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Verified
+              </span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- FOOTER MODERN SINERGI VISUAL -->
+    <footer
+      class="border-t dark:border-gray-800/80 border-slate-200 dark:bg-[#070b14] bg-white mt-8 sm:mt-12 py-8 sm:py-10 transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8 pb-6 sm:pb-8 border-b dark:border-gray-800/60 border-slate-200">
+
+          <!-- Col 1: Brand Info -->
+          <div class="md:col-span-2 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <a href="https://sinergivisual.my.id" target="_blank" rel="noopener noreferrer"
+                class="flex items-center gap-2" title="Sinergi Visual">
+                <img src="logo.png" alt="Sinergi Visual Logo" class="h-7 sm:h-8 w-auto object-contain hidden dark:block"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                <img src="logo1.png" alt="Sinergi Visual Logo"
+                  class="h-7 sm:h-8 w-auto object-contain block dark:hidden"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                <div
+                  class="hidden w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-xs">
+                  SV
+                </div>
+                <span class="text-sm sm:text-base font-black dark:text-white text-slate-900">Sinergi Visual UGC
+                  Studio</span>
+              </a>
+            </div>
+            <p class="text-xs text-gray-400 max-w-sm leading-relaxed">
+              Platform rekayasa prompt video generasi terbaru dan naskah UGC berbasis AI Vision Engine untuk TikTok,
+              Instagram Reels, dan YouTube Shorts.
+            </p>
+          </div>
+
+          <!-- Col 2: Social Media Links -->
+          <div class="space-y-2 text-xs">
+            <h4 class="font-bold dark:text-white text-slate-900 uppercase tracking-wider">Social Media &amp; Web</h4>
+            <ul class="space-y-1.5 text-gray-400">
+              <li><a href="https://sinergivisual.my.id" target="_blank" rel="noopener noreferrer"
+                  class="hover:text-blue-500 transition-colors flex items-center gap-1.5"><i data-lucide="globe"
+                    class="w-3 h-3"></i> Website Resmi</a></li>
+              <li><a href="https://instagram.com/sinergivisual.id" target="_blank" rel="noopener noreferrer"
+                  class="hover:text-pink-500 transition-colors flex items-center gap-1.5"><i data-lucide="instagram"
+                    class="w-3 h-3"></i> Instagram Official</a></li>
+              <li><a href="https://tiktok.com/@sinergivisual.id" target="_blank" rel="noopener noreferrer"
+                  class="hover:text-purple-500 transition-colors flex items-center gap-1.5"><i data-lucide="video"
+                    class="w-3 h-3"></i> TikTok Official</a></li>
+            </ul>
+          </div>
+
+          <!-- Col 3: Konsultasi & WhatsApp -->
+          <div class="space-y-2 text-xs">
+            <h4 class="font-bold dark:text-white text-slate-900 uppercase tracking-wider">Konsultasi &amp; Lisensi</h4>
+            <p class="text-gray-400">Butuh top-up kuota atau lisensi agensi?</p>
+            <a href="https://wa.me/628211282852?text=Halo%20Sinergi%20Visual,%20saya%20ingin%20konsultasi%20mengenai%20UGC%20Prompt%20Generator"
+              target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-all shadow-md shadow-emerald-950/40">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>💬 Hubungi WA Admin</span>
+            </a>
+          </div>
+
+        </div>
+
+        <div
+          class="pt-4 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-gray-500 text-center sm:text-left">
+          <p>&copy; 2026 Sinergi Visual (SV). All rights reserved.</p>
+          <p>Powered by Sinergi Visual High-Speed Engine &amp; Supabase Auth</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- CLIENT JAVASCRIPT LOGIC                                  -->
+  <!-- ======================================================== -->
+  <script>
+    // ==========================================
+    // 1. SUPABASE CLIENT CONFIGURATION
+    // ==========================================
+    const SUPABASE_URL = "https://krrymebldnmuznwbbmmz.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtycnltZWJsZG5tdXpud2JibW16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc2NTEwNTEsImV4cCI6MjEwMzIyNzA1MX0.vfAF0ixSTfx5K4DQsxCOpHSSIsk6MEjGKhNB05q9SAc";
+
+    let supabaseClient = null;
+    let currentUserSession = null;
+    let currentUserCredits = 0;
+
+    try {
+      if (SUPABASE_URL && !SUPABASE_URL.includes("your-project-id")) {
+        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      console.warn("Supabase client init note:", e);
+    }
+
+    // ==========================================
+    // 2. DOM ELEMENTS
+    // ==========================================
+    const authView = document.getElementById("auth-view");
+    const dashboardView = document.getElementById("dashboard-view");
+
+    // Auth elements
+    const loginForm = document.getElementById("login-form");
+    const loginEmailInput = document.getElementById("login-email");
+    const loginPasswordInput = document.getElementById("login-password");
+    const loginSubmitBtn = document.getElementById("login-submit-btn");
+    const loginBtnText = document.getElementById("login-btn-text");
+    const loginBtnIcon = document.getElementById("login-btn-icon");
+    const loginSpinner = document.getElementById("login-spinner");
+    const authErrorAlert = document.getElementById("auth-error");
+    const authErrorMsg = document.getElementById("auth-error-msg");
+    const togglePwdBtn = document.getElementById("toggle-pwd-btn");
+    const togglePwdIcon = document.getElementById("toggle-pwd-icon");
+
+    // Navbar elements
+    const userEmailDisplay = document.getElementById("user-email-display");
+    const creditCountDisplay = document.getElementById("credit-count-display");
+    const userCreditsBadge = document.getElementById("user-credits-badge");
+    const creditBadgeBtn = document.getElementById("credit-badge-btn");
+    const historyBtn = document.getElementById("history-btn");
+    const themeBtn = document.getElementById("theme-btn");
+    const themeIcon = document.getElementById("theme-icon");
+    const accountChipBtn = document.getElementById("account-chip-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    // Image Upload & Vision Elements
+    const dropZone = document.getElementById("drop-zone");
+    const productImageInput = document.getElementById("product-image-input");
+    const uploadEmptyState = document.getElementById("upload-empty-state");
+    const uploadPreviewState = document.getElementById("upload-preview-state");
+    const imagePreview = document.getElementById("image-preview");
+    const imageFilename = document.getElementById("image-filename");
+    const imageFilesize = document.getElementById("image-filesize");
+    const removeImageBtn = document.getElementById("remove-image-btn");
+    const detectVisionBtn = document.getElementById("detect-vision-btn");
+    const visionBtnIcon = document.getElementById("vision-btn-icon");
+    const visionBtnText = document.getElementById("vision-btn-text");
+    const visionSpinner = document.getElementById("vision-spinner");
+
+    // Form Parameter inputs
+    const productNameInput = document.getElementById("product_name");
+    const categorySelect = document.getElementById("category");
+    const packagingTypeInput = document.getElementById("packaging_type");
+    const textureMaterialInput = document.getElementById("texture_material");
+    const colorNuanceInput = document.getElementById("color_nuance");
+    const ethnicitySelect = document.getElementById("creator_ethnicity");
+    const personaSelect = document.getElementById("creator_persona");
+    const conceptSelect = document.getElementById("video_concept");
+    const locationSelect = document.getElementById("location_setting");
+    const cameraSelect = document.getElementById("camera_lighting");
+    const aiPlatformSelect = document.getElementById("ai_platform");
+    const additionalNotesInput = document.getElementById("additional_notes");
+
+    // Pill Button Groups
+    let selectedGender = "Wanita";
+    let selectedAge = "25-34";
+    let selectedDuration = "30s";
+    let selectedRatio = "9:16";
+
+    // Generator elements
+    const generateStudioBtn = document.getElementById("generate-studio-btn");
+    const genStudioText = document.getElementById("gen-studio-text");
+    const genStudioIcon = document.getElementById("gen-studio-icon");
+    const genStudioSpinner = document.getElementById("gen-studio-spinner");
+
+    // Output Result elements
+    const studioEmptyState = document.getElementById("studio-empty-state");
+    const studioLoadingState = document.getElementById("studio-loading-state");
+    const studioContentContainer = document.getElementById("studio-content-container");
+    const studioRenderedOutput = document.getElementById("studio-rendered-output");
+    const studioStatusBadge = document.getElementById("studio-status-badge");
+    const studioResultFooter = document.getElementById("studio-result-footer");
+    const outputTabsBar = document.getElementById("output-tabs-bar");
+    const charStat = document.getElementById("char-stat");
+    const wordStat = document.getElementById("word-stat");
+    const durationStat = document.getElementById("duration-stat");
+    const copyAllBtn = document.getElementById("copy-all-btn");
+    const copyAllText = document.getElementById("copy-all-text");
+    const copyAllIcon = document.getElementById("copy-all-icon");
+    const downloadStudioBtn = document.getElementById("download-studio-btn");
+
+    // Modal: Topup Elements
+    const topupModal = document.getElementById("topup-modal");
+    const topupModalContent = document.getElementById("topup-modal-content");
+    const modalCurrCredits = document.getElementById("modal-curr-credits");
+    const closeTopupBtn = document.getElementById("close-topup-btn");
+
+    // Modal: Account / License Elements
+    const accountModal = document.getElementById("account-modal");
+    const accountModalContent = document.getElementById("account-modal-content");
+    const accountEmail = document.getElementById("account-email");
+    const accountCredits = document.getElementById("account-credits");
+    const accountTopupBtn = document.getElementById("account-topup-btn");
+    const closeAccountBtn = document.getElementById("close-account-btn");
+    const closeAccountBtn2 = document.getElementById("close-account-btn-2");
+
+    // Drawer: History Elements
+    const historyDrawer = document.getElementById("history-drawer");
+    const historyDrawerContent = document.getElementById("history-drawer-content");
+    const closeHistoryBtn = document.getElementById("close-history-btn");
+    const historyList = document.getElementById("history-list");
+    const historyLoading = document.getElementById("history-loading");
+    const historyEmpty = document.getElementById("history-empty");
+    const refreshHistoryBtn = document.getElementById("refresh-history-btn");
+
+    let uploadedBase64Image = null;
+    let currentRawPromptOutput = "";
+
+    // Initialize Lucide Icons
+    function refreshIcons() {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+    refreshIcons();
+
+    // ==========================================
+    // 3. TOAST NOTIFICATION HELPER
+    // ==========================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = {
+        success: 'bg-emerald-900/90 border-emerald-500/50 text-emerald-200',
+        error: 'bg-red-900/90 border-red-500/50 text-red-200',
+        info: 'bg-blue-900/90 border-blue-500/50 text-blue-200',
+      };
+
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-triangle',
+        info: 'info',
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl border backdrop-blur-md text-xs font-semibold shadow-2xl transition-all duration-300 transform translate-y-[-10px] opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 flex-shrink-0"></i>
+        <span class="leading-tight">${message}</span>
+      `;
+
+      container.appendChild(toast);
+      refreshIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // ==========================================
+    // 4. THEME TOGGLE (DARK / LIGHT MODE)
+    // ==========================================
+    function applyTheme(isDark) {
+      if (isDark) {
+        document.documentElement.classList.add("dark");
+        localStorage.setItem("sv_theme", "dark");
+        themeIcon.setAttribute("data-lucide", "sun");
+      } else {
+        document.documentElement.classList.remove("dark");
+        localStorage.setItem("sv_theme", "light");
+        themeIcon.setAttribute("data-lucide", "moon");
+      }
+      refreshIcons();
+    }
+
+    const savedTheme = localStorage.getItem("sv_theme") || "dark";
+    applyTheme(savedTheme === "dark");
+
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.contains("dark");
+      applyTheme(!isDark);
+      showToast(!isDark ? "Mode Gelap diaktifkan" : "Mode Terang diaktifkan", "info");
+    });
+
+    // ==========================================
+    // 5. PILL BUTTON SELECTION LOGIC
+    // ==========================================
+    function setupPillGroup(groupId, onChange) {
+      const container = document.getElementById(groupId);
+      if (!container) return;
+
+      container.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          container.querySelectorAll(".pill-btn").forEach(b => {
+            b.classList.remove("active");
+            b.classList.add("text-gray-400");
+          });
+          btn.classList.add("active");
+          btn.classList.remove("text-gray-400");
+          onChange(btn.dataset.val);
+        });
+      });
+    }
+
+    setupPillGroup("gender-group", (val) => selectedGender = val);
+    setupPillGroup("age-group", (val) => selectedAge = val);
+    setupPillGroup("duration-group", (val) => selectedDuration = val);
+    setupPillGroup("ratio-group", (val) => selectedRatio = val);
+
+    // ==========================================
+    // 6. MODAL: TOP-UP KREDIT
+    // ==========================================
+    function openTopupModal() {
+      if (modalCurrCredits) modalCurrCredits.textContent = `${currentUserCredits} Kredit`;
+      topupModal.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        topupModal.classList.remove("opacity-0");
+        topupModalContent.classList.remove("scale-95");
+        topupModalContent.classList.add("scale-100");
+      });
+      refreshIcons();
+    }
+
+    function closeTopupModal() {
+      topupModal.classList.add("opacity-0");
+      topupModalContent.classList.remove("scale-100");
+      topupModalContent.classList.add("scale-95");
+      setTimeout(() => {
+        topupModal.classList.add("hidden");
+      }, 200);
+    }
+
+    creditBadgeBtn.addEventListener("click", openTopupModal);
+    closeTopupBtn.addEventListener("click", closeTopupModal);
+    topupModal.addEventListener("click", (e) => {
+      if (e.target === topupModal) closeTopupModal();
+    });
+
+    // ==========================================
+    // 7. MODAL: AKUN & INFORMASI LISENSI
+    // ==========================================
+    function openAccountModal() {
+      accountEmail.textContent = currentUserSession?.user?.email || "user@sinergivisual.com";
+      if (accountCredits) accountCredits.textContent = `${currentUserCredits} Kredit`;
+
+      accountModal.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        accountModal.classList.remove("opacity-0");
+        accountModalContent.classList.remove("scale-95");
+        accountModalContent.classList.add("scale-100");
+      });
+      loadUserCredits();
+      refreshIcons();
+    }
+
+    function closeAccountModal() {
+      accountModal.classList.add("opacity-0");
+      accountModalContent.classList.remove("scale-100");
+      accountModalContent.classList.add("scale-95");
+      setTimeout(() => {
+        accountModal.classList.add("hidden");
+      }, 200);
+    }
+
+    accountChipBtn.addEventListener("click", openAccountModal);
+    accountTopupBtn.addEventListener("click", () => {
+      closeAccountModal();
+      setTimeout(openTopupModal, 250);
+    });
+    closeAccountBtn.addEventListener("click", closeAccountModal);
+    closeAccountBtn2.addEventListener("click", closeAccountModal);
+    accountModal.addEventListener("click", (e) => {
+      if (e.target === accountModal) closeAccountModal();
+    });
+
+    // ==========================================
+    // 8. DRAWER: RIWAYAT PROMPT (HISTORY)
+    // ==========================================
+    async function loadHistory() {
+      historyLoading.classList.remove("hidden");
+      historyEmpty.classList.add("hidden");
+
+      document.querySelectorAll(".history-item-card").forEach(el => el.remove());
+
+      const token = currentUserSession?.access_token;
+      if (!token) {
+        historyLoading.classList.add("hidden");
+        historyEmpty.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/history", {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        historyLoading.classList.add("hidden");
+
+        const list = data.histories || data.history || [];
+        if (!list || list.length === 0) {
+          historyEmpty.classList.remove("hidden");
+          return;
+        }
+
+        // List has items, ensure empty state is hidden
+        historyEmpty.classList.add("hidden");
+
+        list.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "history-item-card p-3.5 sm:p-4 rounded-xl dark:bg-gray-900/90 bg-slate-50 border dark:border-gray-800 border-slate-200 space-y-2 text-left hover:border-blue-500/40 transition-all";
+
+          const date = item.created_at ? new Date(item.created_at).toLocaleString('id-ID', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }) : 'Baru saja';
+
+          const pName = item.product_name || item.topic || "Produk UGC";
+          const cat = item.category || "Umum";
+          const rawOutput = item.generated_output || item.result_prompt || "";
+          const outputText = typeof rawOutput === 'object' ? JSON.stringify(rawOutput, null, 2) : rawOutput;
+          const previewSnippet = outputText.substring(0, 130).replace(/[#*`_]/g, '') + "...";
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold dark:text-white text-slate-900 text-xs truncate max-w-[180px] sm:max-w-[220px]">${pName}</span>
+              <span class="text-[10px] text-gray-500 font-mono flex-shrink-0">${date}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded text-[9px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">${cat}</span>
+            </div>
+            <p class="text-[11px] text-gray-400 line-clamp-2 leading-relaxed">${previewSnippet}</p>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" class="load-history-btn flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 shadow-md shadow-blue-900/30 cursor-pointer">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>Muat Naskah</span>
+              </button>
+              <button type="button" class="copy-history-btn px-3 py-2 sm:py-1.5 rounded-lg dark:bg-gray-800 bg-slate-200 hover:bg-gray-700 text-gray-300 hover:text-white text-[11px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+          `;
+
+          // Tombol "Muat Naskah" ke Studio
+          card.querySelector(".load-history-btn").addEventListener("click", () => {
+            currentRawPromptOutput = outputText;
+            renderStudioOutput(currentRawPromptOutput, "all");
+
+            studioEmptyState.classList.add("hidden");
+            studioContentContainer.classList.remove("hidden");
+            studioStatusBadge.classList.remove("hidden");
+            studioResultFooter.classList.remove("hidden");
+            outputTabsBar.classList.remove("hidden");
+            copyAllBtn.disabled = false;
+            downloadStudioBtn.disabled = false;
+
+            closeHistoryDrawer();
+
+            // Auto scroll to output area on mobile
+            if (window.innerWidth < 1024) {
+              const outputEl = document.getElementById("studio-content-container");
+              if (outputEl) {
+                outputEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }
+
+            showToast(`Naskah "${pName}" dimuat ke studio!`, "success");
+          });
+
+          // Tombol Quick Copy
+          card.querySelector(".copy-history-btn").addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(outputText);
+              showToast("Prompt berhasil disalin ke clipboard!", "success");
+            } catch (e) {
+              showToast("Gagal menyalin prompt", "error");
+            }
+          });
+
+          historyList.appendChild(card);
+        });
+
+        refreshIcons();
+      } catch (err) {
+        console.error("History loading error:", err);
+        historyLoading.classList.add("hidden");
+        historyEmpty.classList.remove("hidden");
+      }
+    }
+
+    function openHistoryDrawer() {
+      historyDrawer.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        historyDrawer.classList.remove("opacity-0");
+        historyDrawerContent.classList.remove("translate-x-full");
+      });
+      loadHistory();
+      refreshIcons();
+    }
+
+    function closeHistoryDrawer() {
+      historyDrawer.classList.add("opacity-0");
+      historyDrawerContent.classList.add("translate-x-full");
+      setTimeout(() => {
+        historyDrawer.classList.add("hidden");
+      }, 300);
+    }
+
+    // History event listeners
+    historyBtn.addEventListener("click", openHistoryDrawer);
+    closeHistoryBtn.addEventListener("click", closeHistoryDrawer);
+    refreshHistoryBtn.addEventListener("click", loadHistory);
+    historyDrawer.addEventListener("click", (e) => {
+      if (e.target === historyDrawer) closeHistoryDrawer();
+    });
+
+    // ==========================================
+    // 9. IMAGE UPLOAD & VISION AI (Consumes 1 Credit)
+    // ==========================================
+    dropZone.addEventListener("click", (e) => {
+      if (e.target.closest("#remove-image-btn")) return;
+      productImageInput.click();
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("border-blue-500", "bg-gray-900");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-blue-500", "bg-gray-900");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("border-blue-500", "bg-gray-900");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    productImageInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleImageFile(e.target.files[0]);
+      }
+    });
+
+    function handleImageFile(file) {
+      if (!file.type.startsWith("image/")) {
+        showToast("Mohon pilih file gambar (PNG, JPG, atau WebP)", "error");
+        return;
+      }
+
+      imageFilename.textContent = file.name;
+      imageFilesize.textContent = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedBase64Image = e.target.result;
+        imagePreview.src = uploadedBase64Image;
+
+        uploadEmptyState.classList.add("hidden");
+        uploadPreviewState.classList.remove("hidden");
+        detectVisionBtn.disabled = false;
+        refreshIcons();
+        showToast("Foto produk siap dianalisis!", "info");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    removeImageBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      uploadedBase64Image = null;
+      productImageInput.value = "";
+      uploadPreviewState.classList.add("hidden");
+      uploadEmptyState.classList.remove("hidden");
+      detectVisionBtn.disabled = true;
+      refreshIcons();
+    });
+
+    // Handle Vision AI Auto-Detect with Strict Credit & Deduct Handlers
+    detectVisionBtn.addEventListener("click", async () => {
+      if (!uploadedBase64Image) {
+        showToast("Unggah foto produk terlebih dahulu.", "error");
+        return;
+      }
+
+      if (currentUserCredits <= 0) {
+        openTopupModal();
+        return;
+      }
+
+      const sessionToken = currentUserSession?.access_token;
+      if (!sessionToken) {
+        showToast("Sesi tidak valid. Silakan login kembali.", "error");
+        renderAuthState(null);
+        return;
+      }
+
+      detectVisionBtn.disabled = true;
+      visionBtnText.textContent = "AI Vision Sedang Menganalisis Foto...";
+      visionBtnIcon.classList.add("hidden");
+      visionSpinner.classList.remove("hidden");
+
+      try {
+        const response = await fetch("/api/detect-image", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${sessionToken}`,
+          },
+          body: JSON.stringify({
+            imageBase64: uploadedBase64Image,
+            image_base64: uploadedBase64Image,
+          }),
+        });
+
+        // Handle KREDIT_HABIS 403 status
+        if (response.status === 403) {
+          openTopupModal();
+          return;
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          throw new Error("Server mengembalikan respon non-JSON. Pastikan ukuran gambar tidak melebihi limit.");
+        }
+
+        const data = await response.json();
+
+        if (data.error_code === 'INSUFFICIENT_CREDITS' || response.status === 403) {
+          openTopupModal();
+          return;
+        }
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || data.error || "Gagal mendeteksi foto produk.");
+        }
+
+        // Update real-time credits display with data.remainingCredits
+        if (typeof data.remainingCredits === 'number') {
+          updateCreditsDisplay(data.remainingCredits);
+        } else if (typeof data.remaining_credits === 'number') {
+          updateCreditsDisplay(data.remaining_credits);
+        } else {
+          loadUserCredits();
+        }
+
+        // Extract detected data with universal fallbacks
+        const detected = data.detected || data.specs || {};
+        if (detected.product_name) productNameInput.value = detected.product_name;
+
+        // Auto-select category in dropdown
+        if (detected.category) {
+          categorySelect.value = detected.category;
+        }
+
+        const packVal = detected.packaging || detected.packaging_type;
+        if (packVal) packagingTypeInput.value = packVal;
+
+        const matVal = detected.material || detected.texture_material;
+        if (matVal) textureMaterialInput.value = matVal;
+
+        const colorVal = detected.color_tone || detected.color_nuance;
+        if (colorVal) colorNuanceInput.value = colorVal;
+
+        showToast("Atribut produk berhasil dideteksi! (1 Kredit dipotong)", "success");
+      } catch (err) {
+        console.error("Vision Error:", err);
+        showToast(err.message || "Gagal mendeteksi foto.", "error");
+      } finally {
+        detectVisionBtn.disabled = false;
+        visionBtnText.textContent = "🔍 Auto-detect atribut via AI Vision Engine (1 Kredit)";
+        visionBtnIcon.classList.remove("hidden");
+        visionSpinner.classList.add("hidden");
+        refreshIcons();
+      }
+    });
+
+    // ==========================================
+    // 10. AUTH & USER PROFILE / CREDITS (REAL-TIME LOAD)
+    // ==========================================
+    function updateCreditsDisplay(credits) {
+      currentUserCredits = typeof credits === 'number' ? credits : 0;
+
+      // Update badge in navbar
+      if (creditCountDisplay) creditCountDisplay.textContent = currentUserCredits;
+
+      // Update modal credit displays
+      if (accountCredits) accountCredits.textContent = `${currentUserCredits} Kredit`;
+      if (modalCurrCredits) modalCurrCredits.textContent = `${currentUserCredits} Kredit`;
+
+      const modalCreditsElem = document.getElementById("modal-credits");
+      if (modalCreditsElem) modalCreditsElem.textContent = `${currentUserCredits} Kredit`;
+    }
+
+    /**
+     * loadUserCredits:
+     * 1. Query Supabase directly: supabase.from('profiles').select('credits').eq('id', user.id).single()
+     * 2. Fallback to /api/me/credits or /api/user/profile if needed
+     */
+    async function loadUserCredits(user) {
+      const activeUser = user || currentUserSession?.user;
+      if (!activeUser) return;
+
+      let fetchedCredits = null;
+
+      // 1. Direct Supabase Query from 'profiles' table
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('profiles')
+            .select('credits')
+            .eq('id', activeUser.id)
+            .single();
+
+          if (!error && data && typeof data.credits === 'number') {
+            fetchedCredits = data.credits;
+          } else if (error) {
+            console.warn("Supabase profiles query note:", error.message);
+          }
+        } catch (err) {
+          console.warn("Client query to profiles table note:", err);
+        }
+      }
+
+      // 2. Fallback to GET /api/me/credits via backend server
+      if (fetchedCredits === null && currentUserSession?.access_token) {
+        try {
+          const res = await fetch("/api/me/credits", {
+            headers: { "Authorization": `Bearer ${currentUserSession.access_token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const val = data.remainingCredits ?? data.credits;
+            if (typeof val === 'number') {
+              fetchedCredits = val;
+            }
+          }
+        } catch (apiErr) {
+          console.warn("Backend /api/me/credits fetch error:", apiErr);
+        }
+      }
+
+      // 3. Fallback to /api/user/profile if still null
+      if (fetchedCredits === null && currentUserSession?.access_token) {
+        try {
+          const res = await fetch("/api/user/profile", {
+            headers: { "Authorization": `Bearer ${currentUserSession.access_token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const val = data.remainingCredits ?? data.credits;
+            if (typeof val === 'number') {
+              fetchedCredits = val;
+            }
+          }
+        } catch (profErr) {
+          console.warn("Backend /api/user/profile fetch error:", profErr);
+        }
+      }
+
+      if (fetchedCredits !== null) {
+        updateCreditsDisplay(fetchedCredits);
+      }
+    }
+
+    async function fetchUserProfile(token) {
+      try {
+        const res = await fetch("/api/user/profile", {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success) {
+            const val = data.remainingCredits ?? data.credits;
+            if (typeof val === 'number') {
+              updateCreditsDisplay(val);
+            }
+            userEmailDisplay.textContent = data.user?.email || "user@sinergivisual.com";
+            accountEmail.textContent = data.user?.email || "user@sinergivisual.com";
+          }
+        }
+      } catch (e) {
+        console.warn("Profile fetch error:", e);
+      }
+    }
+
+    function renderAuthState(session) {
+      currentUserSession = session;
+
+      if (session && session.user) {
+        authView.classList.add("hidden");
+        dashboardView.classList.remove("hidden");
+        userEmailDisplay.textContent = session.user.email || "user@sinergivisual.com";
+
+        // Load user credits and history immediately on authentication
+        loadUserCredits(session.user);
+        fetchUserProfile(session.access_token);
+        loadHistory();
+      } else {
+        authView.classList.remove("hidden");
+        dashboardView.classList.add("hidden");
+      }
+      refreshIcons();
+    }
+
+    async function initAuth() {
+      if (!supabaseClient) {
+        console.log("ℹ️ Supabase client is waiting for configuration.");
+        return;
+      }
+
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        renderAuthState(session);
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          renderAuthState(session);
+        });
+      } catch (err) {
+        console.error("Auth init error:", err);
+      }
+    }
+
+    initAuth();
+
+    // Toggle Password Visibility
+    togglePwdBtn.addEventListener("click", () => {
+      const isPassword = loginPasswordInput.type === "password";
+      loginPasswordInput.type = isPassword ? "text" : "password";
+      togglePwdIcon.setAttribute("data-lucide", isPassword ? "eye-off" : "eye");
+      refreshIcons();
+    });
+
+    // Login Form Submit
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = loginEmailInput.value.trim();
+      const password = loginPasswordInput.value;
+
+      authErrorAlert.classList.add("hidden");
+
+      if (!supabaseClient) {
+        authErrorAlert.classList.remove("hidden");
+        authErrorMsg.textContent = "Supabase credentials belum terkonfigurasi di script frontend.";
+        return;
+      }
+
+      loginSubmitBtn.disabled = true;
+      loginBtnText.textContent = "Memverifikasi...";
+      loginBtnIcon.classList.add("hidden");
+      loginSpinner.classList.remove("hidden");
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) throw error;
+
+        showToast("Login berhasil! Selamat datang di Sinergi Visual Studio.", "success");
+        renderAuthState(data.session);
+      } catch (err) {
+        authErrorAlert.classList.remove("hidden");
+        authErrorMsg.textContent = err.message || "Email atau password salah.";
+        showToast(err.message || "Login gagal", "error");
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginBtnText.textContent = "Masuk Sekarang";
+        loginBtnIcon.classList.remove("hidden");
+        loginSpinner.classList.add("hidden");
+        refreshIcons();
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener("click", async () => {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      renderAuthState(null);
+      showToast("Berhasil keluar dari akun studio.", "info");
+    });
+
+    // ==========================================
+    // 11. MARKDOWN RENDERING & TAB FILTERING
+    // ==========================================
+    function renderStudioOutput(markdownText, activeFilter = 'all') {
+      if (!window.marked) {
+        studioRenderedOutput.textContent = markdownText;
+        return;
+      }
+
+      let textToRender = markdownText;
+
+      // Filter based on selected tab
+      if (activeFilter === 'master') {
+        const match = markdownText.match(/## 💎 SECTION 1: MASTER PROMPT[\s\S]*?(?=## 🎞️ SECTION 2|$)/i);
+        if (match) textToRender = `# 💎 Master Prompt Photorealistic (English)\n\n${match[0]}`;
+      } else if (activeFilter === 'scenes') {
+        const match = markdownText.match(/## 🎞️ SECTION 2: SCENE-BY-SCENE[\s\S]*?(?=## 🎙️ SECTION 3|$)/i);
+        if (match) textToRender = `# 🎞️ Scene-by-Scene Prompt Breakdown (10s/Scene)\n\n${match[0]}`;
+      } else if (activeFilter === 'script') {
+        const match = markdownText.match(/## 🎙️ SECTION 3: NASKAH VOICEOVER[\s\S]*?(?=## 🚫 SECTION 4|$)/i);
+        if (match) textToRender = `# 🎙️ Naskah Voiceover Bahasa Indonesia\n\n${match[0]}`;
+      } else if (activeFilter === 'negative') {
+        const match = markdownText.match(/## 🚫 SECTION 4: UNIVERSAL NEGATIVE[\s\S]*?(?=### 💡|$)/i);
+        if (match) textToRender = `# 🚫 Universal Negative Prompts (Anti-Morphing)\n\n${match[0]}`;
+      }
+
+      let html = marked.parse(textToRender);
+
+      const tempDiv = document.createElement("div");
+      tempDiv.innerHTML = html;
+
+      // Section style decorators
+      tempDiv.querySelectorAll("h3").forEach(h3 => {
+        const text = h3.textContent.toUpperCase();
+        if (text.includes("HOOK") || text.includes("1.")) {
+          h3.classList.add("section-hook");
+          h3.innerHTML = `<i data-lucide="zap" class="w-4 h-4 flex-shrink-0"></i> <span>${h3.innerHTML}</span>`;
+        } else if (text.includes("PROBLEM") || text.includes("PAIN") || text.includes("2.")) {
+          h3.classList.add("section-problem");
+          h3.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 flex-shrink-0"></i> <span>${h3.innerHTML}</span>`;
+        } else if (text.includes("SOLUTION") || text.includes("VALUE") || text.includes("3.")) {
+          h3.classList.add("section-solution");
+          h3.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 flex-shrink-0"></i> <span>${h3.innerHTML}</span>`;
+        } else if (text.includes("CTA") || text.includes("ACTION") || text.includes("4.")) {
+          h3.classList.add("section-cta");
+          h3.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 flex-shrink-0"></i> <span>${h3.innerHTML}</span>`;
+        } else if (text.includes("SCENE")) {
+          h3.classList.add("section-scene");
+          h3.innerHTML = `<i data-lucide="film" class="w-4 h-4 flex-shrink-0"></i> <span>${h3.innerHTML}</span>`;
+        }
+      });
+
+      studioRenderedOutput.innerHTML = tempDiv.innerHTML;
+      refreshIcons();
+    }
+
+    // Tab buttons event listeners
+    document.querySelectorAll(".output-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".output-tab").forEach(t => {
+          t.classList.remove("active", "bg-blue-600", "text-white");
+          t.classList.add("dark:bg-gray-900", "bg-white", "text-gray-400");
+        });
+        tab.classList.add("active", "bg-blue-600", "text-white");
+        tab.classList.remove("dark:bg-gray-900", "bg-white", "text-gray-400");
+
+        renderStudioOutput(currentRawPromptOutput, tab.dataset.tab);
+      });
+    });
+
+    // ==========================================
+    // 12. GENERATE STUDIO MASTER PROMPT (Consumes 1 Credit)
+    // ==========================================
+    generateStudioBtn.addEventListener("click", async () => {
+      const product_name = productNameInput.value.trim();
+      if (!product_name) {
+        showToast("Mohon isi Nama Produk & Keunggulan Utama.", "error");
+        productNameInput.focus();
+        return;
+      }
+
+      if (currentUserCredits <= 0) {
+        openTopupModal();
+        return;
+      }
+
+      const token = currentUserSession?.access_token;
+      if (!token) {
+        showToast("Sesi tidak valid. Silakan login kembali.", "error");
+        renderAuthState(null);
+        return;
+      }
+
+      // UI Loading State
+      generateStudioBtn.disabled = true;
+      genStudioText.textContent = "Engine Merancang Master Prompt...";
+      genStudioIcon.classList.add("hidden");
+      genStudioSpinner.classList.remove("hidden");
+
+      studioEmptyState.classList.add("hidden");
+      studioContentContainer.classList.add("hidden");
+      studioStatusBadge.classList.add("hidden");
+      studioResultFooter.classList.add("hidden");
+      outputTabsBar.classList.add("hidden");
+      studioLoadingState.classList.remove("hidden");
+      copyAllBtn.disabled = true;
+      downloadStudioBtn.disabled = true;
+
+      // Scroll to output on mobile
+      if (window.innerWidth < 1024) {
+        const outBox = document.querySelector(".lg\\:col-span-7");
+        if (outBox) {
+          outBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      try {
+        const payload = {
+          product_name,
+          category: categorySelect.value,
+          packaging_type: packagingTypeInput.value.trim(),
+          texture_material: textureMaterialInput.value.trim(),
+          color_nuance: colorNuanceInput.value.trim(),
+          creator_gender: selectedGender,
+          creator_age: selectedAge,
+          creator_ethnicity: ethnicitySelect.value,
+          creator_persona: personaSelect.value,
+          video_concept: conceptSelect.value,
+          video_duration: selectedDuration,
+          aspect_ratio: selectedRatio,
+          location_setting: locationSelect.value,
+          camera_lighting: cameraSelect.value,
+          ai_platform: aiPlatformSelect.value,
+          additional_notes: additionalNotesInput.value.trim(),
+        };
+
+        const response = await fetch("/api/generate-prompt", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (response.status === 403) {
+          openTopupModal();
+          return;
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          throw new Error("Respon server bermasalah (non-JSON). Silakan coba beberapa saat lagi.");
+        }
+
+        const data = await response.json();
+        if (data.error_code === 'INSUFFICIENT_CREDITS' || response.status === 403) {
+          openTopupModal();
+          return;
+        }
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || data.error || "Gagal menghasilkan prompt studio.");
+        }
+
+        // Update credits immediately with data.remainingCredits
+        if (typeof data.remainingCredits === 'number') {
+          updateCreditsDisplay(data.remainingCredits);
+        } else if (typeof data.remaining_credits === 'number') {
+          updateCreditsDisplay(data.remaining_credits);
+        } else {
+          loadUserCredits();
+        }
+
+        currentRawPromptOutput = data.prompt;
+
+        // Render All Output
+        renderStudioOutput(currentRawPromptOutput, "all");
+
+        // Stats calculation
+        const charCount = currentRawPromptOutput.length;
+        const words = currentRawPromptOutput.trim().split(/\s+/).filter(Boolean).length;
+        charStat.textContent = `${charCount} karakter`;
+        wordStat.textContent = `${words} kata`;
+        durationStat.textContent = `~${selectedDuration}`;
+
+        // Show Output UI
+        studioLoadingState.classList.add("hidden");
+        studioContentContainer.classList.remove("hidden");
+        studioStatusBadge.classList.remove("hidden");
+        studioResultFooter.classList.remove("hidden");
+        outputTabsBar.classList.remove("hidden");
+        copyAllBtn.disabled = false;
+        downloadStudioBtn.disabled = false;
+
+        // Auto-refresh history immediately in background after new prompt generation
+        loadHistory();
+
+        showToast("Master Studio Prompt Berhasil Dibuat! (1 Kredit dipotong)", "success");
+      } catch (err) {
+        console.error("Studio Gen Error:", err);
+        studioLoadingState.classList.add("hidden");
+        studioEmptyState.classList.remove("hidden");
+        showToast(err.message || "Gagal menghasilkan prompt.", "error");
+      } finally {
+        generateStudioBtn.disabled = false;
+        genStudioText.textContent = "⚡ Generate UGC Prompt Studio (1 Kredit) >";
+        genStudioIcon.classList.remove("hidden");
+        genStudioSpinner.classList.add("hidden");
+        refreshIcons();
+      }
+    });
+
+    // ==========================================
+    // 13. COPY & DOWNLOAD ACTIONS
+    // ==========================================
+    copyAllBtn.addEventListener("click", async () => {
+      if (!currentRawPromptOutput) return;
+
+      try {
+        await navigator.clipboard.writeText(currentRawPromptOutput);
+
+        copyAllText.textContent = "Tersalin!";
+        copyAllIcon.setAttribute("data-lucide", "check");
+        copyAllBtn.classList.add("bg-emerald-900/80", "text-emerald-300", "border-emerald-500/50");
+        refreshIcons();
+
+        showToast("Seluruh prompt & naskah berhasil disalin!", "success");
+
+        setTimeout(() => {
+          copyAllText.textContent = "Copy";
+          copyAllIcon.setAttribute("data-lucide", "copy");
+          copyAllBtn.classList.remove("bg-emerald-900/80", "text-emerald-300", "border-emerald-500/50");
+          refreshIcons();
+        }, 2500);
+      } catch (err) {
+        showToast("Gagal menyalin output ke clipboard.", "error");
+      }
+    });
+
+    downloadStudioBtn.addEventListener("click", () => {
+      if (!currentRawPromptOutput) return;
+
+      const pName = productNameInput.value.trim() || "sinergi_visual_ugc";
+      const sanitized = pName.substring(0, 25).replace(/[^a-zA-Z0-9_-]/g, "_").toLowerCase();
+
+      const blob = new Blob([currentRawPromptOutput], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `SV_UGC_Studio_${sanitized}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("File paket studio .txt berhasil diunduh!", "success");
+    });
+  </script>
+</body>
+
+</html>
